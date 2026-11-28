@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>力学实验室 · HOW IT MOVES</title>
+<style>
+:root{
+  --bg:#f6f1e7; --bg2:#efe8d3; --panel:#fdfbf4; --line:#e4dcc8; --line2:#d8cfae;
+  --ink:#22303e; --muted:#6b7280; --navy:#12314e; --teal:#0d9488; --teal-d:#0f766e;
+  --orange:#e07b24; --red:#d64545; --blue:#3b82f6; --yellow:#f5b301; --green:#3f9e4d;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
+#app{display:grid;grid-template-columns:56px minmax(0,1fr) 400px;grid-template-rows:64px minmax(0,1fr) 136px;height:100vh;height:100dvh}
+/* ---------- left rail ---------- */
+#rail{grid-row:1/4;background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:16px}
+#rail .ri{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#5b6470;cursor:pointer;font-size:18px}
+#rail .ri:hover{background:#e6dec6;color:var(--navy)}
+#rail .ri.on{background:var(--teal);color:#fff}
+#rail .sp{flex:1}
+/* ---------- header ---------- */
+header{grid-column:2;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--bg)}
+.logo{width:40px;height:40px;flex:none}
+h1{font-size:22px;letter-spacing:.06em;margin:0;color:var(--navy);font-weight:800}
+h1 small{display:block;font-size:12px;letter-spacing:.28em;color:var(--teal-d);font-weight:600;margin-top:2px}
+#crumb{margin-left:auto;font-size:13px;color:var(--muted)}
+#crumb b{color:var(--navy)}
+/* ---------- scene ---------- */
+#scene{grid-column:2;position:relative;overflow:hidden;
+  background-color:var(--bg);
+  background-image:linear-gradient(rgba(18,49,78,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(18,49,78,.045) 1px,transparent 1px);
+  background-size:28px 28px}
+#hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(253,251,244,.92);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:12px;color:var(--muted);white-space:nowrap}
+#stage{position:absolute;transform-origin:50% 50%;cursor:grab;touch-action:none}
+#stage.dragging{cursor:grabbing}
+#labSvg{width:100%;height:100%;display:block}
+.tag{position:absolute;transform:translate(-50%,-100%);background:#fff;border:1.5px solid var(--navy);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(18,49,78,.18);z-index:3}
+.tag::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:26px;background:var(--navy)}
+.tag::before{content:"";position:absolute;left:50%;top:calc(100% + 26px);width:7px;height:7px;border-radius:50%;background:var(--navy);transform:translate(-50%,-50%)}
+.tag:hover{background:#e6f7f4;border-color:var(--teal);color:var(--teal-d)}
+.tag.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+.tag.sel::after,.tag.sel::before{background:var(--teal)}
+.tag .ck{display:none;color:#fff;font-weight:800;margin-left:4px}
+.tag.done .ck{display:inline}
+.tag.done{border-color:var(--teal);color:var(--teal-d)}
+.tag.done::after,.tag.done::before{background:var(--teal)}
+#toolbar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 4px 16px rgba(18,49,78,.14)}
+#toolbar button{border:1px solid transparent;background:transparent;border-radius:8px;min-width:38px;height:34px;font-size:14px;color:var(--navy);cursor:pointer;font-family:inherit}
+#toolbar button:hover{background:#eef6f4;border-color:var(--teal)}
+#toolbar button b{font-size:11px;color:var(--muted);font-weight:400;margin-left:2px}
+#progress{position:absolute;top:12px;right:12px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:230px;box-shadow:0 4px 16px rgba(18,49,78,.10)}
+#progress .pt{font-size:13px;font-weight:700;color:var(--navy);display:flex;justify-content:space-between;gap:10px}
+#progress .bar{height:7px;background:#e8e1cd;border-radius:99px;margin:8px 0 6px;overflow:hidden}
+#progress .bar i{display:block;height:100%;width:0%;background:var(--teal);border-radius:99px;transition:width .4s}
+#progress .pc{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px}
+#progress .pc b{color:var(--navy)}
+#clock{font-variant-numeric:tabular-nums}
+/* ---------- right panel ---------- */
+#panel{grid-column:3;grid-row:1/4;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#pHead{padding:16px 18px 0}
+#pKicker{font-size:12px;color:var(--teal-d);font-weight:700;letter-spacing:.12em}
+#pTitle{font-size:21px;font-weight:800;color:var(--navy);margin:4px 0 2px}
+#pSub{font-size:13px;color:var(--muted);line-height:1.5}
+#tabs{display:flex;gap:2px;padding:12px 14px 0;border-bottom:1px solid var(--line)}
+#tabs button{flex:1;border:none;background:transparent;padding:9px 4px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;font-family:inherit}
+#tabs button.on{color:var(--teal-d);border-bottom-color:var(--teal)}
+#pBody{flex:1;overflow-y:auto;padding:16px 18px 20px;min-height:0}
+#pBody h3{font-size:15px;color:var(--navy);margin:16px 0 8px}
+#pBody h3:first-child{margin-top:0}
+#pBody p{font-size:14px;line-height:1.75;margin:6px 0}
+#pBody ul{margin:6px 0;padding-left:20px}
+#pBody li{font-size:14px;line-height:1.75;margin:4px 0}
+.fcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.fcard .fn{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.08em}
+.fcard .fe{font-size:19px;font-weight:800;color:var(--navy);margin:5px 0 3px;font-variant-numeric:tabular-nums}
+.fcard .fn2{font-size:13px;color:var(--muted);line-height:1.6}
+.fcard .fe b{color:var(--teal-d)}
+.pill{display:inline-block;background:#e6f7f4;color:var(--teal-d);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin:2px 4px 2px 0}
+.part{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px dashed var(--line);font-size:14px}
+.part:last-child{border-bottom:none}
+.part b{color:var(--navy);white-space:nowrap}
+.part span{color:var(--muted);text-align:right;line-height:1.5}
+.sliderRow{margin:12px 0}
+.sliderRow label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:6px}
+.sliderRow label output{color:var(--teal-d);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--teal);height:28px}
+.btn{display:inline-block;background:var(--teal);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin:6px 6px 6px 0}
+.btn:hover{background:var(--teal-d)}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--teal);color:var(--teal-d)}
+.readout{background:#12314e;color:#eaf6f3;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.9;margin:12px 0;font-variant-numeric:tabular-nums}
+.readout b{color:#7fe3d4}
+.readout .big{font-size:20px;font-weight:800;color:#fff;white-space:nowrap}
+.note{font-size:12px;color:var(--muted);line-height:1.6;background:#f4efe0;border-radius:8px;padding:8px 10px;margin:10px 0}
+.verdict{font-size:15px;font-weight:800;padding:10px 12px;border-radius:10px;margin:10px 0;text-align:center}
+.verdict.go{background:#e2f5e6;color:#1d7a2e}
+.verdict.stop{background:#fdecec;color:#b3261e}
+#fallTrack{position:relative;height:190px;background:linear-gradient(#eef3f6,#f8f4e8);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0}
+#fallBall{position:absolute;left:50%;top:6px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f5b301,#e07b24);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#fallGround{position:absolute;left:0;right:0;bottom:0;height:8px;background:#c9a86a}
+#fallRuler{position:absolute;left:8px;top:6px;bottom:14px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;justify-content:space-between}
+#springBox{display:flex;gap:14px;align-items:flex-start;margin:10px 0}
+#springSvg{flex:none}
+/* ---------- bottom strip ---------- */
+#strip{grid-column:2;background:var(--panel);border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:0}
+#stripTitle{font-size:13px;font-weight:800;color:var(--navy);white-space:nowrap}
+#stripTitle span{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#lessons{display:flex;gap:8px;flex:1;overflow-x:auto;min-width:0;padding:2px}
+#lessons::-webkit-scrollbar{height:4px}
+#lessons::-webkit-scrollbar-thumb{background:var(--line2);border-radius:99px}
+.lesson{flex:none;width:150px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;cursor:pointer;font-family:inherit}
+.lesson:hover{border-color:var(--teal)}
+.lesson.on{border-color:var(--teal);background:#eafaf7}
+.lesson .ln{font-size:11px;color:var(--teal-d);font-weight:800}
+.lesson .lt{font-size:14px;font-weight:700;color:var(--navy);margin-top:2px}
+.lesson .ls{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4}
+.navBtn{flex:none;width:44px;height:44px;border-radius:12px;border:none;background:var(--navy);color:#fff;font-size:17px;cursor:pointer}
+.navBtn:hover{background:#1d4266}
+@media (max-width:900px){
+  body{overflow:auto}
+  #app{display:block;height:auto}
+  #rail{display:none}
+  header{position:sticky;top:0;z-index:10}
+  #scene{height:430px;position:relative}
+  #panel{border-left:none;border-top:1px solid var(--line);min-height:420px}
+  #pBody{overflow:visible}
+  #strip{overflow-x:auto}
+  #hint{display:none}
+  #progress{min-width:150px;padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="rail" aria-label="导航">
+    <div class="ri on" title="首页">⌂</div>
+    <div class="ri" title="课程">▤</div>
+    <div class="ri" title="器材">⚙</div>
+    <div class="ri" title="设置">≡</div>
+    <div class="sp"></div>
+    <div class="ri" title="语言">文</div>
+  </nav>
+
+  <header>
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" fill="#0d9488"/><path d="M26 10 L14 27 h8 L20 38 L34 21 h-8 Z" fill="#f5b301"/></svg>
+    <h1>HOW IT MOVES<small>拉一拉 · 压一压 · 弄懂</small></h1>
+    <div id="crumb">初中物理 · <b>力学实验室</b></div>
+  </header>
+
+  <section id="scene">
+    <div id="hint">拖动或 WASD 平移 · Q / E 旋转 · 滚轮缩放 · 空格做实验</div>
+    <div id="stage">
+      <svg id="labSvg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid meet" aria-label="力学实验室场景">
+        <!-- back wall doodles -->
+        <g font-family="PingFang SC, Microsoft YaHei, sans-serif">
+          <rect x="52" y="36" width="150" height="96" rx="8" fill="#12314e"/>
+          <text x="66" y="66" font-size="15" fill="#7fe3d4" font-weight="700">G = mg</text>
+          <text x="66" y="92" font-size="15" fill="#f5b301" font-weight="700">F1L1 = F2L2</text>
+          <text x="66" y="118" font-size="15" fill="#fff" font-weight="700">p = F / S</text>
+          <text x="1050" y="70" font-size="14" fill="#8a94a3">重力向下 · 摩擦向后</text>
+          <text x="1050" y="92" font-size="14" fill="#8a94a3">惯性保持运动状态</text>
+        </g>
+        <!-- bench -->
+        <g>
+          <rect x="30" y="382" width="1140" height="16" rx="6" fill="#b98d5e"/>
+          <rect x="30" y="382" width="1140" height="6" rx="3" fill="#d3ab7c"/>
+          <rect x="70" y="398" width="14" height="120" fill="#a67c4e"/>
+          <rect x="1116" y="398" width="14" height="120" fill="#a67c4e"/>
+          <line x1="0" y1="518" x2="1200" y2="518" stroke="#c9b896" stroke-width="2"/>
+        </g>
+        <!-- 1 spring scale -->
+        <g id="st-spring">
+          <rect x="86" y="330" width="70" height="52" rx="6" fill="#12314e"/>
+          <rect x="116" y="180" width="8" height="152" fill="#5b6470"/>
+          <rect x="96" y="172" width="48" height="14" rx="4" fill="#5b6470"/>
+          <path d="M120 196 q14 10 0 20 q-14 10 0 20 q14 10 0 20 q-14 10 0 20 q14 10 0 20" fill="none" stroke="#d64545" stroke-width="3.5"/>
+          <rect x="100" y="296" width="40" height="10" rx="3" fill="#3b82f6"/>
+          <line x1="120" y1="306" x2="120" y2="322" stroke="#5b6470" stroke-width="3"/>
+          <rect x="98" y="322" width="44" height="34" rx="5" fill="#e07b24"/>
+          <text x="120" y="345" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">500g</text>
+          <rect x="150" y="236" width="34" height="64" rx="5" fill="#fff" stroke="#d8cfae"/>
+          <line x1="158" y1="252" x2="176" y2="252" stroke="#0d9488" stroke-width="2"/>
+          <line x1="158" y1="268" x2="176" y2="268" stroke="#c9b896" stroke-width="2"/>
+          <line x1="158" y1="284" x2="176" y2="284" stroke="#c9b896" stroke-width="2"/>
+          <polygon points="146,268 158,264 158,272" fill="#d64545"/>
+        </g>
+        <!-- 2 lever -->
+        <g id="st-lever">
+          <polygon points="330,382 292,382 311,318" fill="#12314e"/>
+          <rect x="238" y="306" width="184" height="12" rx="6" fill="#b98d5e" transform="rotate(-4 330 312)"/>
+          <rect x="252" y="272" width="34" height="34" rx="5" fill="#e07b24"/>
+          <text x="269" y="294" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">10N</text>
+          <rect x="380" y="288" width="30" height="30" rx="5" fill="#3b82f6"/>
+          <text x="395" y="308" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">5N</text>
+          <line x1="311" y1="318" x2="311" y2="306" stroke="#5b6470" stroke-width="3"/>
+        </g>
+        <!-- 3 pulley -->
+        <g id="st-pulley">
+          <rect x="478" y="180" width="10" height="202" fill="#5b6470"/>
+          <rect x="596" y="180" width="10" height="202" fill="#5b6470"/>
+          <rect x="470" y="168" width="144" height="14" rx="5" fill="#12314e"/>
+          <circle cx="512" cy="216" r="22" fill="#fff" stroke="#12314e" stroke-width="3"/>
+          <circle cx="512" cy="216" r="7" fill="#12314e"/>
+          <circle cx="572" cy="216" r="22" fill="#fff" stroke="#12314e" stroke-width="3"/>
+          <circle cx="572" cy="216" r="7" fill="#12314e"/>
+          <path d="M512 194 L512 182 M572 194 L572 182" stroke="#8a94a3" stroke-width="2.5"/>
+          <path d="M490 216 L490 300 M594 216 L594 300" stroke="#8a94a3" stroke-width="2.5"/>
+          <path d="M512 238 L572 238" stroke="#8a94a3" stroke-width="2.5"/>
+          <rect x="468" y="300" width="44" height="36" rx="5" fill="#e07b24"/>
+          <text x="490" y="323" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">20N</text>
+          <path d="M594 300 L594 340 L616 340" fill="none" stroke="#d64545" stroke-width="3"/>
+          <polygon points="616,332 628,340 616,348" fill="#d64545"/>
+          <text x="600" y="368" font-size="12" fill="#d64545" font-weight="700">拉</text>
+        </g>
+        <!-- 4 incline -->
+        <g id="st-incline">
+          <polygon points="660,382 830,382 830,272" fill="#e8e1cd" stroke="#b98d5e" stroke-width="2"/>
+          <polygon points="660,382 830,382 830,272" fill="none" stroke="#12314e" stroke-width="1.5" opacity=".25"/>
+          <line x1="660" y1="382" x2="830" y2="272" stroke="#12314e" stroke-width="3"/>
+          <g transform="rotate(-35 745 330)">
+            <rect x="720" y="306" width="52" height="40" rx="6" fill="#3b82f6"/>
+            <circle cx="732" cy="350" r="6" fill="#12314e"/>
+            <circle cx="760" cy="350" r="6" fill="#12314e"/>
+          </g>
+          <line x1="700" y1="300" x2="660" y2="278" stroke="#d64545" stroke-width="3"/>
+          <polygon points="660,278 676,274 672,288" fill="#d64545"/>
+          <text x="640" y="268" font-size="12" fill="#d64545" font-weight="700">f</text>
+          <text x="800" y="258" font-size="13" fill="#12314e" font-weight="700">θ</text>
+        </g>
+        <!-- 5 free fall -->
+        <g id="st-fall">
+          <rect x="934" y="150" width="8" height="232" fill="#5b6470"/>
+          <rect x="906" y="142" width="64" height="12" rx="4" fill="#5b6470"/>
+          <circle cx="938" cy="180" r="17" fill="#f5b301" stroke="#e07b24" stroke-width="3"/>
+          <line x1="938" y1="205" x2="938" y2="500" stroke="#8a94a3" stroke-width="2" stroke-dasharray="5 7"/>
+          <path d="M928 230 l20 0 M928 260 l20 0 M928 290 l20 0 M928 320 l20 0 M928 350 l20 0 M928 380 l20 0 M928 410 l20 0 M928 440 l20 0 M928 470 l20 0" stroke="#c9b896" stroke-width="2"/>
+          <rect x="900" y="500" width="76" height="18" rx="4" fill="#c9a86a"/>
+          <text x="990" y="240" font-size="13" fill="#12314e" font-weight="700">v 越来越快</text>
+        </g>
+        <!-- 6 pressure -->
+        <g id="st-pressure">
+          <rect x="1020" y="352" width="150" height="30" rx="6" fill="#f0e7cf" stroke="#d8cfae"/>
+          <path d="M1020 382 q10 12 25 0 q10 12 25 0 q10 12 25 0 q10 12 25 0 q10 12 25 0 q10 12 25 0" fill="none" stroke="#b98d5e" stroke-width="2"/>
+          <rect x="1032" y="300" width="56" height="52" rx="4" fill="#e07b24"/>
+          <text x="1060" y="330" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">平放</text>
+          <rect x="1112" y="272" width="26" height="80" rx="4" fill="#3b82f6"/>
+          <text x="1125" y="316" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">立</text>
+          <line x1="1060" y1="272" x2="1060" y2="296" stroke="#d64545" stroke-width="3"/>
+          <polygon points="1060,296 1054,284 1066,284" fill="#d64545"/>
+          <line x1="1125" y1="244" x2="1125" y2="268" stroke="#d64545" stroke-width="3"/>
+          <polygon points="1125,268 1119,256 1131,256" fill="#d64545"/>
+          <text x="1060" y="262" font-size="12" fill="#d64545" font-weight="700">F</text>
+          <text x="1125" y="234" font-size="12" fill="#d64545" font-weight="700">F</text>
+        </g>
+      </svg>
+      <div class="tag" data-st="spring" style="left:10%;top:30%">弹簧测力计</div>
+      <div class="tag" data-st="lever" style="left:27.5%;top:44%">杠杆</div>
+      <div class="tag" data-st="pulley" style="left:45%;top:24%">滑轮组</div>
+      <div class="tag" data-st="incline" style="left:61.7%;top:38%">斜面小车</div>
+      <div class="tag" data-st="fall" style="left:78.2%;top:20%">自由落体</div>
+      <div class="tag" data-st="pressure" style="left:91.5%;top:38%">压强台</div>
+    </div>
+    <div id="toolbar">
+      <button id="rotL" title="向左转">⟲<b>Q</b></button>
+      <button id="rotR" title="向右转">⟳<b>E</b></button>
+      <button id="zoomOut" title="缩小">−</button>
+      <button id="zoomIn" title="放大">＋</button>
+      <button id="resetView" title="重置视图">重置<b>R</b></button>
+      <button id="topView" title="俯视图">俯视<b>T</b></button>
+      <button id="runExp" title="做实验（空格）">▶ 实验</button>
+    </div>
+    <div id="progress">
+      <div class="pt"><span>▤ 力学实验室</span><span id="progCount">0/6</span></div>
+      <div class="bar"><i id="progBar"></i></div>
+      <div class="pc"><span id="progText">点一点场景里的器材</span><b id="clock"></b></div>
+    </div>
+  </section>
+
+  <aside id="panel">
+    <div id="pHead">
+      <div id="pKicker">第 1 课 · 力</div>
+      <div id="pTitle">弹簧测力计</div>
+      <div id="pSub">测力的工具：挂上重物，弹簧被拉长，指针读数就是力的大小。</div>
+    </div>
+    <div id="tabs">
+      <button data-tab="overview" class="on">概览</button>
+      <button data-tab="parts">元件</button>
+      <button data-tab="lab">实验</button>
+      <button data-tab="calc">计算</button>
+    </div>
+    <div id="pBody"></div>
+  </aside>
+
+  <footer id="strip">
+    <div id="stripTitle">课程：力学<span>共 7 课 · 初中物理</span></div>
+    <div id="lessons"></div>
+    <button class="navBtn" id="prevLesson" title="上一课">‹</button>
+    <button class="navBtn" id="nextLesson" title="下一课">›</button>
+  </footer>
+</div>
+<script>
+"use strict";
+/* ================= 数据 ================= */
+var LESSONS=[
+ {id:1,title:"力是什么",sub:"概念 · 三要素 · 相互作用",st:"spring",
+  points:["力是物体对物体的作用，力不能离开物体而单独存在。","力的三要素：大小、方向、作用点。任何一个不同，效果就不同。","力的作用是相互的：你推墙，墙也推你；人拉弹簧，弹簧也拉人。"],
+  formula:{name:"力的单位",expr:"力的单位是牛顿，简称牛，符号 N",note:"托起两个鸡蛋的力约 1 N；一名中学生的重力约 500 N。"}},
+ {id:2,title:"重力与弹力",sub:"G=mg · 弹簧的伸长",st:"fall",
+  points:["重力是地球对物体的吸引力，方向总是竖直向下，作用点在重心。","同一物体，在地球上不同地方重力略有不同；月球上只有地球的约 1/6。","弹力是物体发生弹性形变时产生的力；弹簧测力计就是利用弹力测力。"],
+  formula:{name:"重力",expr:"G = m g",note:"g = 9.8 N/kg，表示 1 kg 的物体受重力 9.8 N；粗略计算可取 g = 10 N/kg。"}},
+ {id:3,title:"摩擦力",sub:"滑动摩擦 · 影响因素",st:"incline",
+  points:["滑动摩擦力的方向与相对运动方向相反，总是阻碍相对运动。","压力越大、接触面越粗糙，滑动摩擦力越大。","增大摩擦：鞋底花纹、刹车；减小摩擦：加润滑油、滚动代替滑动。"],
+  formula:{name:"滑动摩擦（定性）",expr:"f 与压力、接触面粗糙程度有关",note:"初中不要求公式。高中会学 f = μN，μ 叫动摩擦因数（拓展）。"}},
+ {id:4,title:"牛顿第一定律",sub:"惯性 · 二力平衡",st:"incline",
+  points:["牛顿第一定律：一切物体在没有受到外力作用时，总保持静止或匀速直线运动。","惯性是物体保持运动状态不变的性质，只与质量有关，质量越大惯性越大。","二力平衡：同一物体上，大小相等、方向相反、作用在同一直线上的两个力。"],
+  formula:{name:"二力平衡条件",expr:"同体 · 等大 · 反向 · 共线",note:"四个条件缺一不可。静止的书：重力与桌面的支持力就是一对平衡力。"}},
+ {id:5,title:"压强",sub:"p=F/S · 液体压强",st:"pressure",
+  points:["压强是表示压力作用效果的物理量：压力相同，受力面积越小，效果越明显。","液体压强随深度增加而增大；同一深度，液体密度越大压强越大。","大气压强：马德堡半球实验；1 标准大气压约 1.0×10⁵ Pa。"],
+  formula:{name:"压强",expr:"p = F / S",note:"单位：帕斯卡，简称帕，符号 Pa。1 Pa = 1 N/m²。液体压强：p = ρgh。"}},
+ {id:6,title:"杠杆与滑轮",sub:"F1L1=F2L2 · 省力机械",st:"lever",
+  points:["杠杆平衡条件：动力×动力臂 = 阻力×阻力臂，即 F1L1 = F2L2。","定滑轮不省力，只改变方向；动滑轮省一半力，但要多拉一倍距离。","滑轮组既省力又改变方向，承担物重的绳子有几股，拉力就是物重的几分之一。"],
+  formula:{name:"滑轮组",expr:"F = (G + G动) / n",note:"n 是承担物重的绳子股数；不计动滑轮重和摩擦时 F = G / n。"}},
+ {id:7,title:"功和机械能",sub:"W=Fs · P=W/t",st:"lever",
+  points:["做功的两个必要因素：作用在物体上的力，和物体在力的方向上通过的距离。","功率是做功快慢的物理量，单位瓦特（W）。","动能与速度、质量有关；重力势能与高度、质量有关；动能和势能可以相互转化。"],
+  formula:{name:"功",expr:"W = F s",note:"单位：焦耳，简称焦，符号 J。功率：P = W / t，单位瓦特（W）。"}}
+];
+var STATIONS={
+ spring:{name:"弹簧测力计",lesson:1,sub:"测力的工具：挂上重物，弹簧被拉长，指针读数就是力的大小。",
+  parts:[["弹簧","在弹性限度内，拉力越大，伸长越长"],["指针与刻度","指示弹簧伸长的长度，对应力的大小"],["挂钩","挂住被测物体"],["外壳","保护弹簧，标有量程与分度值"]],
+  formulas:[
+   {name:"重力",expr:"G = m g",ex:"m = 0.5 kg，g = 10 N/kg",res:"G = 0.5 × 10 = <b>5 N</b>",note:"挂 500 g 的钩码，弹簧受到的拉力就是 5 N。"},
+   {name:"胡克定律",expr:"F = k Δx",ex:"F = 5 N，k = 100 N/m",res:"Δx = 5 ÷ 100 = <b>0.05 m = 5 cm</b>",note:"在弹性限度内，弹簧伸长量与拉力成正比。"}]},
+ lever:{name:"杠杆",lesson:6,sub:"一根硬棒绕着固定点转动：省力还是费力，看力臂的长短。",
+  parts:[["支点 O","杠杆绕着转动的固定点"],["动力 F1","人施加的力"],["阻力 F2","被撬物体的重力"],["动力臂 L1 / 阻力臂 L2","支点到力的作用线的距离"]],
+  formulas:[
+   {name:"杠杆平衡条件",expr:"F1 L1 = F2 L2",ex:"F1 = 20 N，L1 = 0.3 m，L2 = 0.6 m",res:"F2 = 20 × 0.3 ÷ 0.6 = <b>10 N</b>",note:"动力臂是阻力臂的 2 倍，省一半力，但要多移动一倍距离。"}]},
+ pulley:{name:"滑轮组",lesson:6,sub:"定滑轮改变方向，动滑轮省力；组合起来既省力又能改变方向。",
+  parts:[["定滑轮","固定不动，不省力，只改变力的方向"],["动滑轮","随重物一起动，省一半力"],["绳子","承担物重，股数 n 决定省力倍数"],["吊钩","挂住重物"]],
+  formulas:[
+   {name:"滑轮组拉力",expr:"F = G / n",ex:"G = 20 N，n = 2 股",res:"F = 20 ÷ 2 = <b>10 N</b>",note:"省一半力，但要多拉一倍绳子：s = n h。"}]},
+ incline:{name:"斜面小车",lesson:3,sub:"小车放在斜面上：下滑的力来自重力，摩擦力拖住它。",
+  parts:[["斜面","倾角 θ 越大，下滑的分力越大"],["小车","受重力、支持力、摩擦力三个力"],["测力计","拉住小车，读出沿斜面的拉力"],["木板表面","粗糙程度决定摩擦力大小"]],
+  formulas:[
+   {name:"沿斜面的分力",expr:"Gx = G sin θ",ex:"G = 10 N，θ = 30°",res:"Gx = 10 × 0.5 = <b>5 N</b>",note:"θ 越大，sin θ 越大，小车越容易下滑。"},
+   {name:"摩擦力（拓展）",expr:"f = μ N",ex:"μ = 0.2，N = G cos 30° ≈ 8.7 N",res:"f ≈ 0.2 × 8.7 = <b>1.7 N</b>",note:"这是高中公式；初中记住：压力越大、接触面越粗糙，摩擦力越大。"}]},
+ fall:{name:"自由落体",lesson:2,sub:"只受重力，从静止下落：越落越快，方向竖直向下。",
+  parts:[["小球","质量 0.5 kg，只受重力"],["释放架","让小球从静止开始下落"],["刻度尺","量出下落高度"],["计时器","测出下落时间"]],
+  formulas:[
+   {name:"重力",expr:"G = m g",ex:"m = 0.5 kg，g = 10 N/kg",res:"G = 0.5 × 10 = <b>5 N</b>",note:"小球下落时只受这 5 N 的重力（忽略空气阻力）。"},
+   {name:"自由落体（高中衔接）",expr:"h = ½ g t²，v = g t",ex:"h = 5 m，g = 10 m/s²",res:"t = 1 s，落地速度 v = <b>10 m/s</b>",note:"下落高度与时间的平方成正比；速度随时间均匀增大。"}]},
+ pressure:{name:"压强台",lesson:5,sub:"同样的力，压在刀刃上和压在桌面上，效果天差地别。",
+  parts:[["砖块","同样的重力，平放与立放受力面积不同"],["海绵垫","受压下陷多少，显示压力作用效果"],["压力箭头","F 相同，效果却不同"],["受力面积 S","平放面积大，立放面积小"]],
+  formulas:[
+   {name:"压强",expr:"p = F / S",ex:"F = 50 N，S = 0.001 m²（10 cm²）",res:"p = 50 ÷ 0.001 = <b>50 000 Pa = 50 kPa</b>",note:"面积缩小到 1/10，压强就增大到 10 倍。"}]}
+};
+var state={station:"spring",lesson:1,tab:"overview",explored:{}};
+var fallTimer=null;
+
+/* ================= 渲染 ================= */
+function $(id){return document.getElementById(id)}
+function lesson(){return LESSONS[state.lesson-1]}
+function station(){return STATIONS[state.station]}
+function renderAll(){
+  var st=station(), ls=lesson();
+  $("pKicker").textContent="第 "+ls.id+" 课 · "+ls.title;
+  $("pTitle").textContent=st.name;
+  $("pSub").textContent=st.sub;
+  document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===state.tab)});
+  renderBody();
+  renderStrip();
+  renderProgress();
+  document.querySelectorAll(".tag").forEach(function(t){
+    t.classList.toggle("sel",t.dataset.st===state.station);
+    t.classList.toggle("done",!!state.explored[t.dataset.st]);
+    t.innerHTML=t.textContent.replace(" ✓","")+(state.explored[t.dataset.st]?" ✓":"");
+  });
+}
+function renderProgress(){
+  var n=Object.keys(state.explored).length;
+  $("progCount").textContent=n+"/6";
+  $("progBar").style.width=(n/6*100)+"%";
+  $("progText").textContent=n===6?"全部器材探索完毕！":(n===0?"点一点场景里的器材":"已探索 "+n+" 个器材");
+}
+function renderStrip(){
+  $("lessons").innerHTML=LESSONS.map(function(l){
+    return '<button class="lesson'+(l.id===state.lesson?" on":"")+'" data-lesson="'+l.id+'"><div class="ln">第 '+l.id+' 课</div><div class="lt">'+l.title+'</div><div class="ls">'+l.sub+'</div></button>';
+  }).join("");
+  document.querySelectorAll(".lesson").forEach(function(b){
+    b.addEventListener("click",function(){selectLesson(+b.dataset.lesson)});
+  });
+}
+function renderBody(){
+  if(fallTimer){clearInterval(fallTimer);fallTimer=null}
+  var st=station(), ls=lesson(), h="";
+  if(state.tab==="overview"){
+    h+="<h3>"+ls.title+"：要记住的三点</h3><ul>"+ls.points.map(function(p){return "<li>"+p+"</li>"}).join("")+"</ul>";
+    h+='<div class="fcard"><div class="fn">本课公式</div><div class="fe">'+ls.formula.expr+'</div><div class="fn2">'+ls.formula.note+'</div></div>';
+    h+="<h3>眼前的器材</h3><p><b>"+st.name+"</b>："+st.sub+"</p>";
+    h+='<p><span class="pill">点器材切换</span><span class="pill">滑块做实验</span><span class="pill">计算页有例题</span></p>';
+  }else if(state.tab==="parts"){
+    h+="<h3>"+st.name+" 的结构</h3>";
+    h+=st.parts.map(function(p){return '<div class="part"><b>'+p[0]+'</b><span>'+p[1]+'</span></div>'}).join("");
+    h+='<div class="note">认识器材是做实验的第一步：先说出每个部分的名字和作用，再动手。</div>';
+  }else if(state.tab==="lab"){
+    h+="<h3>动手试一试："+st.name+"</h3>"+labHTML(state.station);
+  }else if(state.tab==="calc"){
+    h+="<h3>"+st.name+" · 计算例题</h3>";
+    h+=st.formulas.map(function(f){
+      return '<div class="fcard"><div class="fn">'+f.name+'</div><div class="fe">'+f.expr+'</div><div class="fn2">'+f.ex+'<br>'+f.res+'<br>'+f.note+'</div></div>';
+    }).join("");
+    h+='<div class="fcard"><div class="fn">本课公式 · '+ls.title+'</div><div class="fe">'+ls.formula.expr+'</div><div class="fn2">'+ls.formula.note+'</div></div>';
+  }
+  $("pBody").innerHTML=h;
+}
+/* ================= 实验 ================= */
+function labHTML(id){
+  if(id==="spring"){
+    return '<div id="springBox"><svg id="springSvg" width="70" height="170" viewBox="0 0 70 170">'
+      +'<rect x="26" y="0" width="18" height="8" rx="3" fill="#5b6470"/>'
+      +'<path id="coil" d="M35 8 q16 10 0 20 q-16 10 0 20 q16 10 0 20 q-16 10 0 20" fill="none" stroke="#d64545" stroke-width="3"/>'
+      +'<rect id="wbox" x="15" y="96" width="40" height="30" rx="5" fill="#e07b24"/>'
+      +'<text id="wlabel" x="35" y="115" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">100g</text></svg>'
+      +'<div style="flex:1"><div class="sliderRow"><label>钩码质量 <output id="mOut">100 g</output></label>'
+      +'<input type="range" min="0" max="500" step="50" value="100" oninput="expSpring(this.value)"></div>'
+      +'<div class="readout" id="springOut"></div>'
+      +'<div class="note">弹簧劲度系数 k = 100 N/m（取 g = 10 N/kg）。在弹性限度内，拉力越大，弹簧伸长越长。</div></div></div>';
+  }
+  if(id==="lever"){
+    return '<div class="sliderRow"><label>左边重物 F1 <output id="f1Out">20 N</output></label>'
+      +'<input type="range" min="5" max="50" step="5" value="20" oninput="expLever()"></div>'
+      +'<div class="sliderRow"><label>左边力臂 L1 <output id="l1Out">0.3 m</output></label>'
+      +'<input type="range" id="l1" min="1" max="6" step="1" value="3" oninput="expLever()"></div>'
+      +'<div class="sliderRow"><label>右边力臂 L2 <output id="l2Out">0.6 m</output></label>'
+      +'<input type="range" id="l2" min="1" max="6" step="1" value="6" oninput="expLever()"></div>'
+      +'<div class="readout" id="leverOut"></div><div id="leverVerdict"></div>'
+      +'<div class="note">杠杆平衡条件：F1 × L1 = F2 × L2。右边挂 10 N 的重物，算算要多长的力臂才能平衡。</div>';
+  }
+  if(id==="pulley"){
+    return '<div class="sliderRow"><label>重物 G <output id="gOut">20 N</output></label>'
+      +'<input type="range" id="pg" min="10" max="100" step="10" value="20" oninput="expPulley()"></div>'
+      +'<div class="sliderRow"><label>承担物重的绳子股数 n <output id="nOut">2 股</output></label>'
+      +'<input type="range" id="pn" min="1" max="4" step="1" value="2" oninput="expPulley()"></div>'
+      +'<div class="readout" id="pulleyOut"></div>'
+      +'<div class="note">不计动滑轮重和摩擦：F = G ÷ n。股数越多越省力，但要拉更长的绳子（s = n·h）。</div>';
+  }
+  if(id==="incline"){
+    return '<div class="sliderRow"><label>斜面倾角 θ <output id="thOut">30°</output></label>'
+      +'<input type="range" id="th" min="10" max="60" step="5" value="30" oninput="expIncline()"></div>'
+      +'<div class="sliderRow"><label>小车重力 G <output id="igOut">10 N</output></label>'
+      +'<input type="range" id="ig" min="5" max="30" step="5" value="10" oninput="expIncline()"></div>'
+      +'<div class="readout" id="inclineOut"></div><div id="inclineVerdict"></div>'
+      +'<div class="note">沿斜面的分力 Gx = G·sin θ；摩擦力 f = μ·N，取 μ = 0.2（高中公式，初中先会用它估算）。θ 越大，小车越容易下滑。</div>';
+  }
+  if(id==="fall"){
+    return '<div id="fallTrack"><div id="fallRuler"><span>5 m</span><span>2.5 m</span><span>0 m</span></div>'
+      +'<div id="fallBall"></div><div id="fallGround"></div></div>'
+      +'<button class="btn" onclick="dropBall()">▶ 释放小球</button><button class="btn ghost" onclick="resetBall()">复位</button>'
+      +'<div class="readout" id="fallOut">高度 h = 5 m（取 g = 10 m/s²）<br>点“释放小球”，看它多快落地。</div>'
+      +'<div class="note">自由落体只受重力：下落高度 h = ½gt²，落地速度 v = gt（高中公式）。同一高度，轻重不同的物体同时落地。</div>';
+  }
+  if(id==="pressure"){
+    return '<div class="sliderRow"><label>压力 F <output id="pfOut">50 N</output></label>'
+      +'<input type="range" id="pf" min="10" max="100" step="10" value="50" oninput="expPressure()"></div>'
+      +'<div class="sliderRow"><label>受力面积 S <output id="psOut">10 cm²</output></label>'
+      +'<input type="range" id="ps" min="1" max="50" step="1" value="10" oninput="expPressure()"></div>'
+      +'<div class="readout" id="pressureOut"></div>'
+      +'<div class="note">压强 p = F ÷ S。面积越小，压强越大——这就是图钉尖、刀刃锋利的原因。</div>';
+  }
+  return "";
+}
+function expSpring(m){
+  m=+m; var G=m/1000*10, dx=G/100*100; /* cm */
+  $("mOut").textContent=m+" g";
+  $("wlabel").textContent=m+"g";
+  var coil=document.getElementById("coil");
+  var extra=Math.round(dx*1.2);
+  coil.setAttribute("d","M35 8 q16 10 0 20 q-16 10 0 20 q16 10 0 "+(20+extra)+" q-16 10 0 20");
+  document.getElementById("wbox").setAttribute("y",96+extra);
+  document.getElementById("wlabel").setAttribute("y",115+extra);
+  $("springOut").innerHTML="重力 G = m g = "+(m/1000)+" kg × 10 N/kg = <b class='big'>"+G.toFixed(1)+" N</b><br>弹簧伸长 Δx = F ÷ k = "+G.toFixed(1)+" ÷ 100 = <b>"+dx.toFixed(1)+" cm</b>";
+}
+function expLever(){
+  var f1=+document.querySelectorAll("#pBody input[type=range]")[0].value;
+  var l1=+$("l1").value/10, l2=+$("l2").value/10, f2=10;
+  $("f1Out").textContent=f1+" N"; $("l1Out").textContent=l1.toFixed(1)+" m"; $("l2Out").textContent=l2.toFixed(1)+" m";
+  var need=f1*l1/l2;
+  $("leverOut").innerHTML="左边力矩 F1·L1 = "+f1+" × "+l1.toFixed(1)+" = <b>"+(f1*l1).toFixed(1)+" N·m</b><br>右边重物 10 N，要平衡需要的力臂 L2 = "+(f1*l1).toFixed(1)+" ÷ 10 = <b class='big'>"+(f1*l1/10).toFixed(2)+" m</b><br>你调的 L2 = "+l2.toFixed(1)+" m，需要的拉力 F2 = "+need.toFixed(1)+" N";
+  $("leverVerdict").innerHTML='<div class="verdict '+(Math.abs(need-10)<0.5?"go":"stop")+'">'+(Math.abs(need-10)<0.5?"杠杆平衡了！":"还没平衡，再调调力臂")+"</div>";
+}
+function expPulley(){
+  var G=+$("pg").value, n=+$("pn").value, F=G/n;
+  $("gOut").textContent=G+" N"; $("nOut").textContent=n+" 股";
+  $("pulleyOut").innerHTML="拉力 F = G ÷ n = "+G+" ÷ "+n+" = <b class='big'>"+F.toFixed(1)+" N</b><br>把重物提高 1 m，要拉绳子 s = n·h = "+n+" × 1 = <b>"+n+" m</b>";
+}
+function expIncline(){
+  var th=+$("th").value, G=+$("ig").value, rad=th*Math.PI/180;
+  var gx=G*Math.sin(rad), N=G*Math.cos(rad), f=0.2*N;
+  $("thOut").textContent=th+"°"; $("igOut").textContent=G+" N";
+  $("inclineOut").innerHTML="沿斜面分力 Gx = G·sin "+th+"° = <b>"+gx.toFixed(1)+" N</b><br>正压力 N = G·cos "+th+"° = "+N.toFixed(1)+" N，摩擦力 f ≈ 0.2 × "+N.toFixed(1)+" = <b>"+f.toFixed(1)+" N</b>";
+  $("inclineVerdict").innerHTML='<div class="verdict '+(gx>f?"go":"stop")+'">'+(gx>f?"Gx ＞ f，小车会下滑":"Gx ≤ f，小车静止，被摩擦力拉住了")+"</div>";
+}
+function dropBall(){
+  var ball=$("fallBall"); if(!ball) return;
+  if(fallTimer) clearInterval(fallTimer);
+  var t0=Date.now(), H=158; /* px for 5 m */
+  fallTimer=setInterval(function(){
+    var t=(Date.now()-t0)/1000; if(t>=1){t=1}
+    var y=6+0.5*10*t*t/5*H;
+    ball.style.top=y+"px";
+    var v=10*t;
+    $("fallOut").innerHTML="时间 t = <b>"+t.toFixed(2)+" s</b>，速度 v = g·t = <b class='big'>"+v.toFixed(1)+" m/s</b><br>下落高度 h = ½gt² = "+(0.5*10*t*t).toFixed(2)+" m";
+    if(t>=1){clearInterval(fallTimer);fallTimer=null;
+      $("fallOut").innerHTML+=" <br><b>落地了！</b>5 m 高落下来只用了 1 秒，落地速度 10 m/s。";
+    }
+  },30);
+}
+function resetBall(){
+  if(fallTimer){clearInterval(fallTimer);fallTimer=null}
+  var ball=$("fallBall"); if(ball) ball.style.top="6px";
+  if($("fallOut")) $("fallOut").innerHTML="高度 h = 5 m（取 g = 10 m/s²）<br>点“释放小球”，看它多快落地。";
+}
+function expPressure(){
+  var F=+$("pf").value, S=+$("ps").value, p=F/(S/10000);
+  $("pfOut").textContent=F+" N"; $("psOut").textContent=S+" cm²";
+  $("pressureOut").innerHTML="压强 p = F ÷ S = "+F+" N ÷ "+(S/10000)+" m² = <b class='big'>"+Math.round(p).toLocaleString()+" Pa</b>（约 "+(p/1000).toFixed(1)+" kPa）<br>面积从 50 cm² 缩到 1 cm²，压强增大 50 倍。";
+}
+/* ================= 选择与视图 ================= */
+function selectStation(id){
+  state.station=id; state.lesson=STATIONS[id].lesson;
+  state.explored[id]=true; renderAll();
+  if(state.tab==="lab"){afterLabRender()}
+}
+function selectLesson(n){
+  state.lesson=n; state.station=LESSONS[n-1].st; renderAll();
+  if(state.tab==="lab"){afterLabRender()}
+}
+function afterLabRender(){
+  if(state.station==="spring") expSpring(100);
+  if(state.station==="lever") expLever();
+  if(state.station==="pulley") expPulley();
+  if(state.station==="incline") expIncline();
+  if(state.station==="pressure") expPressure();
+}
+document.querySelectorAll(".tag").forEach(function(t){
+  t.addEventListener("click",function(e){e.stopPropagation();selectStation(t.dataset.st)});
+});
+document.querySelectorAll("#tabs button").forEach(function(b){
+  b.addEventListener("click",function(){state.tab=b.dataset.tab;renderAll();if(state.tab==="lab")afterLabRender()});
+});
+$("prevLesson").addEventListener("click",function(){selectLesson(state.lesson===1?7:state.lesson-1)});
+$("nextLesson").addEventListener("click",function(){selectLesson(state.lesson===7?1:state.lesson+1)});
+/* ---- 场景适配：让舞台精确贴合 1200×560 的画面，标签才对得上器材 ---- */
+function fitStage(){
+  var sc=$("scene"), w=sc.clientWidth, h=sc.clientHeight;
+  var s=Math.min(w/1200,h/560);
+  if(w<760){s=Math.max(s,640/1200)} /* 窄屏时舞台可超出，拖动查看 */
+  var st=$("stage");
+  st.style.width=(1200*s)+"px"; st.style.height=(560*s)+"px";
+  st.style.left=((w-1200*s)/2)+"px"; st.style.top=((h-560*s)/2)+"px";
+}
+window.addEventListener("resize",fitStage);
+fitStage();
+/* ---- 场景平移 / 缩放 / 旋转 ---- */
+var view={x:0,y:0,s:1,r:0};
+function applyView(){
+  $("stage").style.transform="translate("+view.x+"px,"+view.y+"px) scale("+view.s+") rotate("+view.r+"deg)";
+}
+function resetView(){view={x:0,y:0,s:1,r:0};applyView()}
+$("rotL").addEventListener("click",function(){view.r-=15;applyView()});
+$("rotR").addEventListener("click",function(){view.r+=15;applyView()});
+$("zoomOut").addEventListener("click",function(){view.s=Math.max(.5,view.s-.15);applyView()});
+$("zoomIn").addEventListener("click",function(){view.s=Math.min(2.5,view.s+.15);applyView()});
+$("resetView").addEventListener("click",resetView);
+$("topView").addEventListener("click",resetView);
+$("runExp").addEventListener("click",function(){
+  state.tab="lab";renderAll();afterLabRender();
+  if(state.station==="fall") dropBall();
+});
+var drag=null;
+$("stage").addEventListener("pointerdown",function(e){
+  if(e.target.closest(".tag"))return;
+  drag={x:e.clientX-view.x,y:e.clientY-view.y};$("stage").classList.add("dragging");$("stage").setPointerCapture(e.pointerId);
+});
+$("stage").addEventListener("pointermove",function(e){
+  if(!drag)return; view.x=e.clientX-drag.x; view.y=e.clientY-drag.y; applyView();
+});
+["pointerup","pointercancel"].forEach(function(ev){
+  $("stage").addEventListener(ev,function(){$("stage").classList.remove("dragging");drag=null});
+});
+$("scene").addEventListener("wheel",function(e){e.preventDefault();view.s=Math.min(2.5,Math.max(.5,view.s+(e.deltaY<0?.12:-.12)));applyView()},{passive:false});
+document.addEventListener("keydown",function(e){
+  if(e.target.tagName==="INPUT")return;
+  var k=e.key.toLowerCase();
+  if(k==="q"){view.r-=15;applyView()}
+  else if(k==="e"){view.r+=15;applyView()}
+  else if(k==="r"||k==="t"){resetView()}
+  else if(k===" "){e.preventDefault();$("runExp").click()}
+  else if(k==="w"||k==="arrowup"){view.y+=30;applyView()}
+  else if(k==="s"||k==="arrowdown"){view.y-=30;applyView()}
+  else if(k==="a"||k==="arrowleft"){view.x+=30;applyView()}
+  else if(k==="d"||k==="arrowright"){view.x-=30;applyView()}
+});
+/* ---- 时钟 ---- */
+function tick(){
+  var d=new Date();
+  $("clock").textContent=d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0");
+}
+setInterval(tick,1000);tick();
+renderAll();
+</script>
+</body>
+</html>
