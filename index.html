@@ -41,6 +41,16 @@ h1 small{display:block;font-size:12px;letter-spacing:.28em;color:var(--teal-d);f
 #labSvg .stn.sel{filter:drop-shadow(0 6px 8px rgba(18,49,78,.30)) drop-shadow(0 0 12px rgba(13,148,136,.65))}
 #labSvg .stn.pulse{animation:stnPulse .95s ease}
 @keyframes stnPulse{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-6px) scale(1.04)}100%{transform:translateY(0) scale(1)}}
+/* ---------- 场景动画：缓动 + 次级运动 ---------- */
+#sceneWeightG,#scenePulleyWeight,#sceneBrickFlat,#sceneBrickUp{transition:transform .55s cubic-bezier(.34,1.56,.64,1)}
+#scenePullArrow{transition:transform .55s cubic-bezier(.33,1,.35,1)}
+#sceneLeverArm{transform-box:view-box;transform-origin:311px 312px;transition:transform .6s cubic-bezier(.45,.05,.35,1)}
+#sceneCart{transform-box:view-box;transform-origin:745px 330px;transition:transform .6s cubic-bezier(.25,.46,.25,1)}
+#sceneCartShadow{transition:transform .6s cubic-bezier(.25,.46,.25,1)}
+#sceneCart .cwheel{transform-box:fill-box;transform-origin:50% 50%;transition:transform .6s cubic-bezier(.25,.46,.25,1)}
+#sceneSponge{transform-box:fill-box;transform-origin:50% 100%;transition:transform .55s cubic-bezier(.45,.05,.35,1)}
+#labSvg .pwheel{transform-box:fill-box;transform-origin:50% 50%;transition:transform .55s cubic-bezier(.33,1,.35,1)}
+#sceneFallBall{transform-box:fill-box;transform-origin:50% 50%;transition:transform .18s ease}
 .tag{position:absolute;transform:translate(-50%,-100%);background:#fff;border:1.5px solid var(--navy);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(18,49,78,.18);z-index:3}
 .tag::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:26px;background:var(--navy)}
 .tag::before{content:"";position:absolute;left:50%;top:calc(100% + 26px);width:7px;height:7px;border-radius:50%;background:var(--navy);transform:translate(-50%,-50%)}
@@ -209,12 +219,14 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
           <rect x="86" y="330" width="70" height="6" rx="3" fill="#2a5a7d"/>
           <rect x="116" y="180" width="8" height="152" fill="url(#gMetalDark)"/>
           <rect x="96" y="172" width="48" height="14" rx="4" fill="url(#gMetalDark)"/>
-          <path d="M120 196 q14 10 0 20 q-14 10 0 20 q14 10 0 20 q-14 10 0 20 q14 10 0 20" fill="none" stroke="#d64545" stroke-width="3.5"/>
-          <rect x="100" y="296" width="40" height="10" rx="3" fill="url(#gBlue)"/>
-          <line x1="120" y1="306" x2="120" y2="322" stroke="#5b6470" stroke-width="3"/>
-          <rect x="98" y="322" width="44" height="34" rx="5" fill="url(#gOrange)"/>
-          <rect x="102" y="325" width="36" height="4" rx="2" fill="#fff" opacity=".35"/>
-          <text x="120" y="345" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">500g</text>
+          <path id="sceneCoil" d="M120 196 q14 10 0 20 q-14 10 0 20 q14 10 0 20 q-14 10 0 20 q14 10 0 20" fill="none" stroke="#d64545" stroke-width="3.5"/>
+          <rect id="scenePointer" x="100" y="296" width="40" height="10" rx="3" fill="url(#gBlue)"/>
+          <line id="sceneHook" x1="120" y1="306" x2="120" y2="322" stroke="#5b6470" stroke-width="3"/>
+          <g id="sceneWeightG">
+            <rect x="98" y="322" width="44" height="34" rx="5" fill="url(#gOrange)"/>
+            <rect x="102" y="325" width="36" height="4" rx="2" fill="#fff" opacity=".35"/>
+            <text id="sceneWeightLabel" x="120" y="345" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">500g</text>
+          </g>
           <rect x="150" y="236" width="34" height="64" rx="5" fill="url(#gGlass)" stroke="#d8cfae"/>
           <line x1="158" y1="252" x2="176" y2="252" stroke="#0d9488" stroke-width="2"/>
           <line x1="158" y1="268" x2="176" y2="268" stroke="#c9b896" stroke-width="2"/>
@@ -224,14 +236,16 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
         <!-- 2 lever -->
         <g id="st-lever" class="stn">
           <polygon points="330,382 292,382 311,318" fill="url(#gNavy)"/>
-          <rect x="238" y="306" width="184" height="12" rx="6" fill="url(#gWood)" transform="rotate(-4 330 312)"/>
-          <rect x="238" y="306" width="184" height="3" rx="1.5" fill="#fff" opacity=".35" transform="rotate(-4 330 312)"/>
-          <rect x="252" y="272" width="34" height="34" rx="5" fill="url(#gOrange)"/>
-          <rect x="255" y="275" width="28" height="4" rx="2" fill="#fff" opacity=".35"/>
-          <text x="269" y="294" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">10N</text>
-          <rect x="380" y="288" width="30" height="30" rx="5" fill="url(#gBlue)"/>
-          <rect x="383" y="291" width="24" height="4" rx="2" fill="#fff" opacity=".35"/>
-          <text x="395" y="308" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">5N</text>
+          <g id="sceneLeverArm" style="transform:rotate(-4deg)">
+            <rect x="238" y="306" width="184" height="12" rx="6" fill="url(#gWood)"/>
+            <rect x="238" y="306" width="184" height="3" rx="1.5" fill="#fff" opacity=".35"/>
+            <rect x="252" y="272" width="34" height="34" rx="5" fill="url(#gOrange)"/>
+            <rect x="255" y="275" width="28" height="4" rx="2" fill="#fff" opacity=".35"/>
+            <text x="269" y="294" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">10N</text>
+            <rect x="380" y="288" width="30" height="30" rx="5" fill="url(#gBlue)"/>
+            <rect x="383" y="291" width="24" height="4" rx="2" fill="#fff" opacity=".35"/>
+            <text x="395" y="308" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">5N</text>
+          </g>
           <line x1="311" y1="318" x2="311" y2="306" stroke="#5b6470" stroke-width="3"/>
         </g>
         <!-- 3 pulley -->
@@ -240,30 +254,48 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
           <rect x="596" y="180" width="10" height="202" fill="url(#gMetalDark)"/>
           <rect x="470" y="168" width="144" height="14" rx="5" fill="url(#gNavy)"/>
           <rect x="470" y="168" width="144" height="4" rx="2" fill="#2a5a7d"/>
-          <circle cx="512" cy="216" r="22" fill="url(#gGlass)" stroke="#12314e" stroke-width="3"/>
-          <circle cx="512" cy="216" r="7" fill="#12314e"/>
-          <circle cx="572" cy="216" r="22" fill="url(#gGlass)" stroke="#12314e" stroke-width="3"/>
-          <circle cx="572" cy="216" r="7" fill="#12314e"/>
+          <g id="sceneWheelL" class="pwheel">
+            <circle cx="512" cy="216" r="22" fill="url(#gGlass)" stroke="#12314e" stroke-width="3"/>
+            <line x1="512" y1="216" x2="512" y2="198" stroke="#12314e" stroke-width="2.5"/>
+            <circle cx="512" cy="216" r="7" fill="#12314e"/>
+          </g>
+          <g id="sceneWheelR" class="pwheel">
+            <circle cx="572" cy="216" r="22" fill="url(#gGlass)" stroke="#12314e" stroke-width="3"/>
+            <line x1="572" y1="216" x2="572" y2="198" stroke="#12314e" stroke-width="2.5"/>
+            <circle cx="572" cy="216" r="7" fill="#12314e"/>
+          </g>
           <path d="M512 194 L512 182 M572 194 L572 182" stroke="#8a94a3" stroke-width="2.5"/>
-          <path d="M490 216 L490 300 M594 216 L594 300" stroke="#8a94a3" stroke-width="2.5"/>
+          <path id="sceneRopeL" d="M490 216 L490 300" stroke="#8a94a3" stroke-width="2.5"/>
+          <path id="sceneRopeR" d="M594 216 L594 300" stroke="#8a94a3" stroke-width="2.5"/>
           <path d="M512 238 L572 238" stroke="#8a94a3" stroke-width="2.5"/>
-          <rect x="468" y="300" width="44" height="36" rx="5" fill="url(#gOrange)"/>
-          <rect x="472" y="303" width="36" height="4" rx="2" fill="#fff" opacity=".35"/>
-          <text x="490" y="323" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">20N</text>
-          <path d="M594 300 L594 340 L616 340" fill="none" stroke="#d64545" stroke-width="3"/>
-          <polygon points="616,332 628,340 616,348" fill="#d64545"/>
-          <text x="600" y="368" font-size="12" fill="#d64545" font-weight="700">拉</text>
+          <g id="scenePulleyWeight">
+            <rect x="468" y="300" width="44" height="36" rx="5" fill="url(#gOrange)"/>
+            <rect x="472" y="303" width="36" height="4" rx="2" fill="#fff" opacity=".35"/>
+            <text x="490" y="323" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">20N</text>
+          </g>
+          <g id="scenePullArrow">
+            <path d="M594 300 L594 340 L616 340" fill="none" stroke="#d64545" stroke-width="3"/>
+            <polygon points="616,332 628,340 616,348" fill="#d64545"/>
+            <text x="600" y="368" font-size="12" fill="#d64545" font-weight="700">拉</text>
+          </g>
         </g>
         <!-- 4 incline -->
         <g id="st-incline" class="stn">
           <polygon points="660,382 830,382 830,272" fill="url(#gSlope)" stroke="#b98d5e" stroke-width="2"/>
           <polygon points="660,382 830,382 830,272" fill="none" stroke="#12314e" stroke-width="1.5" opacity=".25"/>
           <line x1="660" y1="382" x2="830" y2="272" stroke="#12314e" stroke-width="3"/>
-          <g transform="rotate(-35 745 330)">
+          <ellipse id="sceneCartShadow" cx="745" cy="388" rx="30" ry="5" fill="#12314e" opacity=".13"/>
+          <g id="sceneCart" style="transform:translate(0px,0px) rotate(-35deg)">
             <rect x="720" y="306" width="52" height="40" rx="6" fill="url(#gBlue)"/>
             <rect x="723" y="309" width="46" height="5" rx="2.5" fill="#fff" opacity=".35"/>
-            <circle cx="732" cy="350" r="6" fill="#12314e"/>
-            <circle cx="760" cy="350" r="6" fill="#12314e"/>
+            <g class="cwheel" id="sceneCartWheel1">
+              <circle cx="732" cy="350" r="6" fill="#12314e"/>
+              <line x1="732" y1="350" x2="732" y2="345" stroke="#fff" stroke-width="1.6"/>
+            </g>
+            <g class="cwheel" id="sceneCartWheel2">
+              <circle cx="760" cy="350" r="6" fill="#12314e"/>
+              <line x1="760" y1="350" x2="760" y2="345" stroke="#fff" stroke-width="1.6"/>
+            </g>
           </g>
           <line x1="700" y1="300" x2="660" y2="278" stroke="#d64545" stroke-width="3"/>
           <polygon points="660,278 676,274 672,288" fill="#d64545"/>
@@ -274,28 +306,35 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
         <g id="st-fall" class="stn">
           <rect x="934" y="150" width="8" height="232" fill="url(#gMetalDark)"/>
           <rect x="906" y="142" width="64" height="12" rx="4" fill="url(#gMetalDark)"/>
-          <circle cx="938" cy="180" r="17" fill="url(#rBall)" stroke="#d97706" stroke-width="3"/>
+          <circle id="sceneFallBall" cx="938" cy="180" r="17" fill="url(#rBall)" stroke="#d97706" stroke-width="3"/>
           <line x1="938" y1="205" x2="938" y2="500" stroke="#8a94a3" stroke-width="2" stroke-dasharray="5 7"/>
           <path d="M928 230 l20 0 M928 260 l20 0 M928 290 l20 0 M928 320 l20 0 M928 350 l20 0 M928 380 l20 0 M928 410 l20 0 M928 440 l20 0 M928 470 l20 0" stroke="#c9b896" stroke-width="2"/>
           <rect x="900" y="500" width="76" height="18" rx="4" fill="url(#gWood)"/>
+          <ellipse id="sceneFallShadow" cx="938" cy="519" rx="10" ry="4" fill="#12314e" opacity=".08"/>
           <text x="990" y="240" font-size="13" fill="#12314e" font-weight="700">v 越来越快</text>
         </g>
         <!-- 6 pressure -->
         <g id="st-pressure" class="stn">
-          <rect x="1020" y="352" width="150" height="30" rx="6" fill="url(#gSlope)" stroke="#d8cfae"/>
-          <path d="M1020 382 q10 12 25 0 q10 12 25 0 q10 12 25 0 q10 12 25 0 q10 12 25 0 q10 12 25 0" fill="none" stroke="#b98d5e" stroke-width="2"/>
-          <rect x="1032" y="300" width="56" height="52" rx="4" fill="url(#gOrange)"/>
-          <rect x="1036" y="304" width="48" height="4" rx="2" fill="#fff" opacity=".35"/>
-          <text x="1060" y="330" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">平放</text>
-          <rect x="1112" y="272" width="26" height="80" rx="4" fill="url(#gBlue)"/>
-          <rect x="1115" y="276" width="4" height="72" rx="2" fill="#fff" opacity=".35"/>
-          <text x="1125" y="316" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">立</text>
-          <line x1="1060" y1="272" x2="1060" y2="296" stroke="#d64545" stroke-width="3"/>
-          <polygon points="1060,296 1054,284 1066,284" fill="#d64545"/>
-          <line x1="1125" y1="244" x2="1125" y2="268" stroke="#d64545" stroke-width="3"/>
-          <polygon points="1125,268 1119,256 1131,256" fill="#d64545"/>
-          <text x="1060" y="262" font-size="12" fill="#d64545" font-weight="700">F</text>
-          <text x="1125" y="234" font-size="12" fill="#d64545" font-weight="700">F</text>
+          <g id="sceneSponge">
+            <rect x="1020" y="352" width="150" height="30" rx="6" fill="url(#gSlope)" stroke="#d8cfae"/>
+            <path d="M1020 382 q10 12 25 0 q10 12 25 0 q10 12 25 0 q10 12 25 0 q10 12 25 0 q10 12 25 0" fill="none" stroke="#b98d5e" stroke-width="2"/>
+          </g>
+          <g id="sceneBrickFlat">
+            <rect x="1032" y="300" width="56" height="52" rx="4" fill="url(#gOrange)"/>
+            <rect x="1036" y="304" width="48" height="4" rx="2" fill="#fff" opacity=".35"/>
+            <text x="1060" y="330" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">平放</text>
+            <line x1="1060" y1="272" x2="1060" y2="296" stroke="#d64545" stroke-width="3"/>
+            <polygon points="1060,296 1054,284 1066,284" fill="#d64545"/>
+            <text x="1060" y="262" font-size="12" fill="#d64545" font-weight="700">F</text>
+          </g>
+          <g id="sceneBrickUp">
+            <rect x="1112" y="272" width="26" height="80" rx="4" fill="url(#gBlue)"/>
+            <rect x="1115" y="276" width="4" height="72" rx="2" fill="#fff" opacity=".35"/>
+            <text x="1125" y="316" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">立</text>
+            <line x1="1125" y1="244" x2="1125" y2="268" stroke="#d64545" stroke-width="3"/>
+            <polygon points="1125,268 1119,256 1131,256" fill="#d64545"/>
+            <text x="1125" y="234" font-size="12" fill="#d64545" font-weight="700">F</text>
+          </g>
         </g>
       </svg>
       <div class="tag" data-st="spring" style="left:10%;top:30%">弹簧测力计</div>
@@ -439,6 +478,10 @@ function renderStrip(){
 }
 function renderBody(){
   if(fallTimer){clearInterval(fallTimer);fallTimer=null}
+  var sBall=$("sceneFallBall");
+  if(sBall){sBall.setAttribute("cy","180");sBall.style.transform=""}
+  var sShadow=$("sceneFallShadow");
+  if(sShadow){sShadow.setAttribute("rx","10");sShadow.setAttribute("opacity","0.08")}
   var st=station(), ls=lesson(), h="";
   if(state.tab==="overview"){
     h+="<h3>"+ls.title+"：要记住的三点</h3><ul>"+ls.points.map(function(p){return "<li>"+p+"</li>"}).join("")+"</ul>";
@@ -525,6 +568,21 @@ function expSpring(m){
   coil.setAttribute("d","M35 8 q16 10 0 20 q-16 10 0 20 q16 10 0 "+(20+extra)+" q-16 10 0 20");
   document.getElementById("wbox").setAttribute("y",96+extra);
   document.getElementById("wlabel").setAttribute("y",115+extra);
+  /* 场景：弹簧逐圈拉长，钩码跟着下沉（带一点回弹），挂钩和指针一起走 */
+  var sExtra=Math.round(dx*6); /* dx 最大 5 cm → 下沉 30 px */
+  var sCoil=$("sceneCoil");
+  if(sCoil){
+    var seg=20+sExtra/5;
+    sCoil.setAttribute("d","M120 196 q14 10 0 "+seg+" q-14 10 0 "+seg+" q14 10 0 "+seg+" q-14 10 0 "+seg+" q14 10 0 "+seg);
+  }
+  var sW=$("sceneWeightG");
+  if(sW){sW.style.transform="translateY("+sExtra+"px)"}
+  var sHook=$("sceneHook");
+  if(sHook){sHook.setAttribute("y2",322+sExtra)}
+  var sPtr=$("scenePointer");
+  if(sPtr){sPtr.setAttribute("y",296+sExtra)}
+  var sWl=$("sceneWeightLabel");
+  if(sWl){sWl.textContent=m+"g"}
   $("springOut").innerHTML="重力 G = m g = "+(m/1000)+" kg × 10 N/kg = <b class='big'>"+G.toFixed(1)+" N</b><br>弹簧伸长 Δx = F ÷ k = "+G.toFixed(1)+" ÷ 100 = <b>"+dx.toFixed(1)+" cm</b>";
 }
 function expLever(){
@@ -532,18 +590,49 @@ function expLever(){
   var l1=+$("l1").value/10, l2=+$("l2").value/10, f2=10;
   $("f1Out").textContent=f1+" N"; $("l1Out").textContent=l1.toFixed(1)+" m"; $("l2Out").textContent=l2.toFixed(1)+" m";
   var need=f1*l1/l2;
+  /* 场景：整根杠杆绕支点转动（梁和两边重物一起动，支点不动），力矩差越大倾角越大 */
+  var arm=$("sceneLeverArm");
+  if(arm){
+    var tilt=Math.max(-18,Math.min(18,(f1*l1-10*l2)*2.2));
+    arm.style.transform="rotate("+(-4+tilt)+"deg)";
+  }
   $("leverOut").innerHTML="左边力矩 F1·L1 = "+f1+" × "+l1.toFixed(1)+" = <b>"+(f1*l1).toFixed(1)+" N·m</b><br>右边重物 10 N，要平衡需要的力臂 L2 = "+(f1*l1).toFixed(1)+" ÷ 10 = <b class='big'>"+(f1*l1/10).toFixed(2)+" m</b><br>你调的 L2 = "+l2.toFixed(1)+" m，需要的拉力 F2 = "+need.toFixed(1)+" N";
   $("leverVerdict").innerHTML='<div class="verdict '+(Math.abs(need-10)<0.5?"go":"stop")+'">'+(Math.abs(need-10)<0.5?"杠杆平衡了！":"还没平衡，再调调力臂")+"</div>";
 }
 function expPulley(){
   var G=+$("pg").value, n=+$("pn").value, F=G/n;
   $("gOut").textContent=G+" N"; $("nOut").textContent=n+" 股";
+  /* 场景：重物上升、左边绳子跟着收短、滑轮转动、右边拉绳端下移 */
+  var lift=25+(n-1)*18; /* n=1→25 px，n=4→79 px */
+  var pw=$("scenePulleyWeight");
+  if(pw){pw.style.transform="translateY("+(-lift)+"px)"}
+  var rope=$("sceneRopeL");
+  if(rope){rope.setAttribute("d","M490 216 L490 "+(300-lift))}
+  var pull=Math.min(lift*0.8,40);
+  var ropeR=$("sceneRopeR");
+  if(ropeR){ropeR.setAttribute("d","M594 216 L594 "+(300+pull))}
+  var pa=$("scenePullArrow");
+  if(pa){pa.style.transform="translateY("+pull+"px)"}
+  var ang=lift*2.2;
+  ["sceneWheelL","sceneWheelR"].forEach(function(id){
+    var w=$(id); if(w){w.style.transform="rotate("+ang+"deg)"}
+  });
   $("pulleyOut").innerHTML="拉力 F = G ÷ n = "+G+" ÷ "+n+" = <b class='big'>"+F.toFixed(1)+" N</b><br>把重物提高 1 m，要拉绳子 s = n·h = "+n+" × 1 = <b>"+n+" m</b>";
 }
 function expIncline(){
   var th=+$("th").value, G=+$("ig").value, rad=th*Math.PI/180;
   var gx=G*Math.sin(rad), N=G*Math.cos(rad), f=0.2*N;
   $("thOut").textContent=th+"°"; $("igOut").textContent=G+" N";
+  /* 场景：Gx＞f 时小车沿斜面滑下（减速停住），车轮跟着转，影子跟着走；否则静止 */
+  var d=(gx>f)?Math.min(70,34+(gx-f)*9):0;
+  var cart=$("sceneCart");
+  if(cart){cart.style.transform="translate("+(-d*0.82).toFixed(1)+"px,"+(d*0.57).toFixed(1)+"px) rotate(-35deg)"}
+  var wAng=d*5;
+  ["sceneCartWheel1","sceneCartWheel2"].forEach(function(id){
+    var w=$(id); if(w){w.style.transform="rotate("+wAng+"deg)"}
+  });
+  var sh=$("sceneCartShadow");
+  if(sh){sh.style.transform="translate("+(-d*0.82).toFixed(1)+"px,0px)"}
   $("inclineOut").innerHTML="沿斜面分力 Gx = G·sin "+th+"° = <b>"+gx.toFixed(1)+" N</b><br>正压力 N = G·cos "+th+"° = "+N.toFixed(1)+" N，摩擦力 f ≈ 0.2 × "+N.toFixed(1)+" = <b>"+f.toFixed(1)+" N</b>";
   $("inclineVerdict").innerHTML='<div class="verdict '+(gx>f?"go":"stop")+'">'+(gx>f?"Gx ＞ f，小车会下滑":"Gx ≤ f，小车静止，被摩擦力拉住了")+"</div>";
 }
@@ -551,25 +640,49 @@ function dropBall(){
   var ball=$("fallBall"); if(!ball) return;
   if(fallTimer) clearInterval(fallTimer);
   var t0=Date.now(), H=158; /* px for 5 m */
+  var sBall=$("sceneFallBall"), sShadow=$("sceneFallShadow");
+  if(sBall){sBall.style.transform=""}
   fallTimer=setInterval(function(){
     var t=(Date.now()-t0)/1000; if(t>=1){t=1}
     var y=6+0.5*10*t*t/5*H;
     ball.style.top=y+"px";
     var v=10*t;
     $("fallOut").innerHTML="时间 t = <b>"+t.toFixed(2)+" s</b>，速度 v = g·t = <b class='big'>"+v.toFixed(1)+" m/s</b><br>下落高度 h = ½gt² = "+(0.5*10*t*t).toFixed(2)+" m";
+    if(sBall){
+      /* 场景小球加速下落（5 m 对应 303 px），影子跟着变大变深 */
+      sBall.setAttribute("cy",(180+303*t*t).toFixed(1));
+      if(sShadow){
+        sShadow.setAttribute("rx",(10+t*t*16).toFixed(1));
+        sShadow.setAttribute("opacity",(0.08+t*t*0.1).toFixed(2));
+      }
+    }
     if(t>=1){clearInterval(fallTimer);fallTimer=null;
       $("fallOut").innerHTML+=" <br><b>落地了！</b>5 m 高落下来只用了 1 秒，落地速度 10 m/s。";
+      if(sBall){ /* 落地一瞬微微压扁再弹回 */
+        sBall.style.transform="scale(1.12,0.82)";
+        setTimeout(function(){if(sBall)sBall.style.transform=""},220);
+      }
     }
   },30);
 }
 function resetBall(){
   if(fallTimer){clearInterval(fallTimer);fallTimer=null}
   var ball=$("fallBall"); if(ball) ball.style.top="6px";
+  var sBall=$("sceneFallBall");
+  if(sBall){sBall.setAttribute("cy","180");sBall.style.transform=""}
+  var sShadow=$("sceneFallShadow");
+  if(sShadow){sShadow.setAttribute("rx","10");sShadow.setAttribute("opacity","0.08")}
   if($("fallOut")) $("fallOut").innerHTML="高度 h = 5 m（取 g = 10 m/s²）<br>点“释放小球”，看它多快落地。";
 }
 function expPressure(){
   var F=+$("pf").value, S=+$("ps").value, p=F/(S/10000);
   $("pfOut").textContent=F+" N"; $("psOut").textContent=S+" cm²";
+  /* 场景：砖块随压强下沉，海绵跟着被压扁 */
+  var sink=Math.min(14,p/5000);
+  var bf=$("sceneBrickFlat"), bu=$("sceneBrickUp"), sp=$("sceneSponge");
+  if(bf){bf.style.transform="translateY("+sink.toFixed(1)+"px)"}
+  if(bu){bu.style.transform="translateY("+sink.toFixed(1)+"px)"}
+  if(sp){sp.style.transform="scaleY("+(1-sink/60).toFixed(3)+")"}
   $("pressureOut").innerHTML="压强 p = F ÷ S = "+F+" N ÷ "+(S/10000)+" m² = <b class='big'>"+Math.round(p).toLocaleString()+" Pa</b>（约 "+(p/1000).toFixed(1)+" kPa）<br>面积从 50 cm² 缩到 1 cm²，压强增大 50 倍。";
 }
 /* ================= 选择与视图 ================= */
