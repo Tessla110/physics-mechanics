@@ -126,6 +126,19 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
 .lesson .ls{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4}
 .navBtn{flex:none;width:44px;height:44px;border-radius:12px;border:none;background:var(--navy);color:#fff;font-size:17px;cursor:pointer}
 .navBtn:hover{background:#1d4266}
+/* ---------- 受力示意图 / 章节 / 弄懂进度 ---------- */
+.intro{background:#eef6f4;border-left:3px solid var(--teal);border-radius:0 10px 10px 0;padding:10px 12px;font-size:14px;line-height:1.75;margin:0 0 6px}
+.fdiag{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0;text-align:center}
+.fdiag .dt{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.08em;margin-bottom:6px;text-align:left}
+.fdiag svg{max-width:100%;height:auto}
+.chGroup{flex:none;display:flex;flex-direction:column;gap:4px}
+.chName{font-size:11px;font-weight:800;color:var(--teal-d);letter-spacing:.08em;white-space:nowrap}
+.chLessons{display:flex;gap:8px}
+.lesson.done{border-color:var(--teal)}
+.lesson.done .ln{color:var(--teal-d)}
+.lesson .mk{color:var(--teal-d);font-weight:800}
+.miniReset{background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;text-decoration:underline;padding:0;font-family:inherit}
+.miniReset:hover{color:var(--red)}
 @media (max-width:900px){
   body{overflow:auto}
   #app{display:block;height:auto}
@@ -135,10 +148,11 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
   #panel{border-left:none;border-top:1px solid var(--line);min-height:420px}
   #pBody{overflow:visible}
   #strip{overflow-x:auto}
-  #hint{display:none}
+  /* 窄屏：提示条保留在场景顶部（每课一句“试试”），标签排在它下方 */
+  #hint{display:block;left:10px;right:10px;transform:none;top:8px;white-space:normal;text-align:center}
   #progress{min-width:150px;padding:8px 10px;top:auto;bottom:66px;right:10px}
   /* 窄屏：标签不再悬空投影，改成顶部一排可横向滑动的芯片，永不重叠 */
-  #stage{display:flex;flex-wrap:wrap;gap:6px;padding:10px;align-content:flex-start;pointer-events:none}
+  #stage{display:flex;flex-wrap:wrap;gap:6px;padding:52px 10px 10px;align-content:flex-start;pointer-events:none}
   #glCanvas{pointer-events:auto}
   .tag{position:static;transform:none;margin:0;pointer-events:auto}
   .tag::after,.tag::before{display:none}
@@ -169,7 +183,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
   </header>
 
   <section id="scene">
-    <div id="hint">拖动或 WASD 平移 · Q / E 旋转 · 滚轮缩放 · 空格做实验</div>
+    <div id="hint" title="拖动或 WASD 平移 · Q / E 旋转 · 滚轮缩放 · 空格做实验">试试：挂上 500g，看弹簧拉长多少</div>
     <div id="stage">
       <div class="tag" data-st="spring" style="left:10%;top:30%">弹簧测力计</div>
       <div class="tag" data-st="lever" style="left:27.5%;top:44%">杠杆</div>
@@ -191,6 +205,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
       <div class="pt"><span>▤ 力学实验室</span><span id="progCount">0/6</span></div>
       <div class="bar"><i id="progBar"></i></div>
       <div class="pc"><span id="progText">点一点场景里的器材</span><b id="clock"></b></div>
+      <div class="pc"><span id="masteredText">已弄懂 0/7</span><button id="resetMastered" class="miniReset" title="清空已弄懂的记录">重设进度</button></div>
     </div>
   </section>
 
@@ -222,27 +237,58 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
 /* ================= 数据 ================= */
 var LESSONS=[
  {id:1,title:"力是什么",sub:"概念 · 三要素 · 相互作用",st:"spring",
+  intro:"提一袋米上楼，手感觉到它直往下坠——那就是力在起作用。试试：挂上 500g 的钩码，看弹簧被拉长多少。",
   points:["力是物体对物体的作用，力不能离开物体而单独存在。","力的三要素：大小、方向、作用点。任何一个不同，效果就不同。","力的作用是相互的：你推墙，墙也推你；人拉弹簧，弹簧也拉人。"],
   formula:{name:"力的单位",expr:"力的单位是牛顿，简称牛，符号 N",note:"托起两个鸡蛋的力约 1 N；一名中学生的重力约 500 N。"}},
  {id:2,title:"重力与弹力",sub:"G=mg · 弹簧的伸长",st:"fall",
+  intro:"松开手，苹果总是往地上掉，从来不会往天上飞——地球在拉着它。试试：释放小球，看它 1 秒落下 5 米。",
   points:["重力是地球对物体的吸引力，方向总是竖直向下，作用点在重心。","同一物体，在地球上不同地方重力略有不同；月球上只有地球的约 1/6。","弹力是物体发生弹性形变时产生的力；弹簧测力计就是利用弹力测力。"],
   formula:{name:"重力",expr:"G = m g",note:"g = 9.8 N/kg，表示 1 kg 的物体受重力 9.8 N；粗略计算可取 g = 10 N/kg。"}},
  {id:3,title:"摩擦力",sub:"滑动摩擦 · 影响因素",st:"incline",
+  intro:"冬天结冰的路面为什么站不住？因为鞋底和冰面之间几乎没有摩擦。试试：把斜面角度拖到 60°，看小车滑多快。",
   points:["滑动摩擦力的方向与相对运动方向相反，总是阻碍相对运动。","压力越大、接触面越粗糙，滑动摩擦力越大。","增大摩擦：鞋底花纹、刹车；减小摩擦：加润滑油、滚动代替滑动。"],
   formula:{name:"滑动摩擦（定性）",expr:"f 与压力、接触面粗糙程度有关",note:"初中不要求公式。高中会学 f = μN，μ 叫动摩擦因数（拓展）。"}},
  {id:4,title:"牛顿第一定律",sub:"惯性 · 二力平衡",st:"incline",
+  intro:"公交车突然刹车，你的身体会往前冲——没有东西推你，是你的身体想保持原来的运动。试试：撤掉拉力，看小车会不会自己停下。",
   points:["牛顿第一定律：一切物体在没有受到外力作用时，总保持静止或匀速直线运动。","惯性是物体保持运动状态不变的性质，只与质量有关，质量越大惯性越大。","二力平衡：同一物体上，大小相等、方向相反、作用在同一直线上的两个力。"],
   formula:{name:"二力平衡条件",expr:"同体 · 等大 · 反向 · 共线",note:"四个条件缺一不可。静止的书：重力与桌面的支持力就是一对平衡力。"}},
  {id:5,title:"压强",sub:"p=F/S · 液体压强",st:"pressure",
+  intro:"图钉的尖为什么能按进墙里，钉帽却按不进去？同样的力，面积越小，效果越明显。试试：把面积拖到 1 cm²，看压强变成多少。",
   points:["压强是表示压力作用效果的物理量：压力相同，受力面积越小，效果越明显。","液体压强随深度增加而增大；同一深度，液体密度越大压强越大。","大气压强：马德堡半球实验；1 标准大气压约 1.0×10⁵ Pa。"],
   formula:{name:"压强",expr:"p = F / S",note:"单位：帕斯卡，简称帕，符号 Pa。1 Pa = 1 N/m²。液体压强：p = ρgh。"}},
  {id:6,title:"杠杆与滑轮",sub:"F1L1=F2L2 · 省力机械",st:"lever",
+  intro:"撬大石头时，棍子越长、手离支点越远，越省力。试试：把左边重物拖到 50 N，看杠杆往哪边倒。",
   points:["杠杆平衡条件：动力×动力臂 = 阻力×阻力臂，即 F1L1 = F2L2。","定滑轮不省力，只改变方向；动滑轮省一半力，但要多拉一倍距离。","滑轮组既省力又改变方向，承担物重的绳子有几股，拉力就是物重的几分之一。"],
   formula:{name:"滑轮组",expr:"F = (G + G动) / n",note:"n 是承担物重的绳子股数；不计动滑轮重和摩擦时 F = G / n。"}},
  {id:7,title:"功和机械能",sub:"W=Fs · P=W/t",st:"work",
+  intro:"搬一箱书上三楼，慢慢搬和跑着搬，做的功一样多，但跑着搬功率大、也更累。试试：绳子股数从 1 换到 4，看拉力怎么变。",
   points:["做功的两个必要因素：作用在物体上的力，和物体在力的方向上通过的距离。","功率是做功快慢的物理量，单位瓦特（W）。","动能与速度、质量有关；重力势能与高度、质量有关；动能和势能可以相互转化。"],
   formula:{name:"功",expr:"W = F s",note:"单位：焦耳，简称焦，符号 J。功率：P = W / t，单位瓦特（W）。"}}
 ];
+/* 章节：7 课分 3 章，底部课条按章分组显示 */
+var CHAPTERS=[
+ {name:"第一章 · 力",ids:[1,2]},
+ {name:"第二章 · 运动和力",ids:[3,4]},
+ {name:"第三章 · 压强与机械",ids:[5,6,7]}
+];
+/* 每课一句“试试”：顶部提示条按当前课切换 */
+var HINTS=[
+ "试试：挂上 500g，看弹簧拉长多少",
+ "试试：释放小球，看它 1 秒落 5 米",
+ "试试：把角度拖到 60°，看小车滑多快",
+ "试试：撤掉拉力，看小车会不会自己停下",
+ "试试：把面积拖到 1 cm²，看压强变成多少",
+ "试试：把左边重物拖到 50 N，看杠杆往哪边倒",
+ "试试：绳子股数从 1 换到 4，看拉力怎么变"
+];
+/* “弄懂”进度：做过某课的实验（点“▶ 实验”或拖实验页滑块）就记下，localStorage 持久化 */
+var MASTER_KEY="physics-mechanics-mastered-v1";
+function loadMastered(){try{var v=JSON.parse(localStorage.getItem(MASTER_KEY)||"[]");return Array.isArray(v)?v.filter(function(n){return n>=1&&n<=7}):[]}catch(e){return[]}}
+function saveMastered(){try{localStorage.setItem(MASTER_KEY,JSON.stringify(mastered))}catch(e){}}
+var mastered=loadMastered();
+function markMastered(n){
+  if(mastered.indexOf(n)<0){mastered.push(n);saveMastered();renderProgress();renderStrip()}
+}
 var STATIONS={
  spring:{name:"弹簧测力计",lesson:1,sub:"测力的工具：挂上重物，弹簧被拉长，指针读数就是力的大小。",
   parts:[["弹簧","在弹性限度内，拉力越大，伸长越长"],["指针与刻度","指示弹簧伸长的长度，对应力的大小"],["挂钩","挂住被测物体"],["外壳","保护弹簧，标有量程与分度值"]],
@@ -628,6 +674,8 @@ function renderAll(){
     $("pSub").textContent=st.sub;
   }
   document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===state.tab)});
+  /* 顶部提示条：按当前课显示一句具体的动手提示 */
+  $("hint").textContent=HINTS[state.lesson-1];
   renderBody();
   renderStrip();
   renderProgress();
@@ -643,10 +691,15 @@ function renderProgress(){
   $("progCount").textContent=n+"/6";
   $("progBar").style.width=(n/6*100)+"%";
   $("progText").textContent=n===6?"全部器材探索完毕！":(n===0?"点一点场景里的器材":"已探索 "+n+" 个器材");
+  $("masteredText").textContent="已弄懂 "+mastered.length+"/7";
 }
 function renderStrip(){
-  $("lessons").innerHTML=LESSONS.map(function(l){
-    return '<button class="lesson'+(l.id===state.lesson?" on":"")+'" data-lesson="'+l.id+'"><div class="ln">第 '+l.id+' 课</div><div class="lt">'+l.title+'</div><div class="ls">'+l.sub+'</div></button>';
+  $("lessons").innerHTML=CHAPTERS.map(function(ch){
+    return '<div class="chGroup"><div class="chName">'+ch.name+'</div><div class="chLessons">'
+      +ch.ids.map(function(id){
+        var l=LESSONS[id-1], done=mastered.indexOf(id)>=0;
+        return '<button class="lesson'+(l.id===state.lesson?" on":"")+(done?" done":"")+'" data-lesson="'+l.id+'"><div class="ln">第 '+l.id+' 课'+(done?' <span class="mk">✓ 已弄懂</span>':'')+'</div><div class="lt">'+l.title+'</div><div class="ls">'+l.sub+'</div></button>';
+      }).join("")+'</div></div>';
   }).join("");
   document.querySelectorAll(".lesson").forEach(function(b){
     b.addEventListener("click",function(){selectLesson(+b.dataset.lesson)});
@@ -662,6 +715,7 @@ function renderBody(){
   resetSceneFall();
   var st=station(), ls=lesson(), h="";
   if(state.tab==="overview"){
+    h+='<p class="intro">'+ls.intro+'</p>';
     h+="<h3>"+ls.title+"：要记住的三点</h3><ul>"+ls.points.map(function(p){return "<li>"+p+"</li>"}).join("")+"</ul>";
     h+='<div class="fcard"><div class="fn">本课公式</div><div class="fe">'+ls.formula.expr+'</div><div class="fn2">'+ls.formula.note+'</div></div>';
     h+="<h3>眼前的器材</h3><p><b>"+st.name+"</b>："+st.sub+"</p>";
@@ -715,6 +769,8 @@ function labHTML(id){
       +'<div style="flex:1"><div class="sliderRow"><label>钩码质量 <output id="mOut">100 g</output></label>'
       +'<input type="range" min="0" max="500" step="50" value="100" oninput="expSpring(this.value)"></div>'
       +'<div class="readout" id="springOut"></div>'
+      +'<div class="fdiag"><div class="dt">受力示意图 · 钩码静止时：拉力 F = 重力 G</div>'+springForceSVG()+'</div>'
+      +'<button class="btn ghost" onclick="overloadSpring()">挂 1000g 试试（超量程）</button><div id="overloadWarn"></div>'
       +'<div class="note">弹簧劲度系数 k = 100 N/m（取 g = 10 N/kg）。在弹性限度内，拉力越大，弹簧伸长越长。这就是力的三要素之一——大小：力越大，弹簧伸长越明显。</div></div></div>';
   }
   if(id==="lever"){
@@ -725,6 +781,7 @@ function labHTML(id){
       +'<div class="sliderRow"><label>右边力臂 L2 <output id="l2Out">0.6 m</output></label>'
       +'<input type="range" id="l2" min="1" max="6" step="1" value="6" oninput="expLever()"></div>'
       +'<div class="readout" id="leverOut"></div><div id="leverVerdict"></div>'
+      +'<div class="fdiag"><div class="dt">受力示意图 · 杠杆受力（箭头长短跟着滑块变）</div><div id="fd-lever"></div></div>'
       +'<div class="note">杠杆平衡条件：F1 × L1 = F2 × L2。右边挂 10 N 的重物，算算要多长的力臂才能平衡。</div>';
   }
   if(id==="pulley"){
@@ -733,6 +790,7 @@ function labHTML(id){
       +'<div class="sliderRow"><label>承担物重的绳子股数 n <output id="nOut">2 股</output></label>'
       +'<input type="range" id="pn" min="1" max="4" step="1" value="2" oninput="expPulley()"></div>'
       +'<div class="readout" id="pulleyOut"></div>'
+      +'<div class="fdiag"><div class="dt">受力示意图 · 动滑轮：两股绳子各受拉力 F，2F = G</div>'+pulleyForceSVG()+'</div>'
       +'<div class="note">不计动滑轮重和摩擦：F = G ÷ n。股数越多越省力，但要拉更长的绳子（s = n·h）。</div>';
   }
   if(id==="incline"){
@@ -741,6 +799,7 @@ function labHTML(id){
       +'<div class="sliderRow"><label>小车重力 G <output id="igOut">10 N</output></label>'
       +'<input type="range" id="ig" min="5" max="30" step="5" value="10" oninput="expIncline()"></div>'
       +'<div class="readout" id="inclineOut"></div><div id="inclineVerdict"></div>'
+      +'<div class="fdiag"><div class="dt">受力示意图 · 小车在斜面上（箭头长短示意力的大小，同比例）</div><div id="fd-incline"></div></div>'
       +'<div class="note">沿斜面的分力 Gx = G·sin θ；摩擦力 f = μ·N，取 μ = 0.2（高中公式，初中先会用它估算）。θ 越大，小车越容易下滑。</div>';
   }
   if(id==="fall"){
@@ -748,6 +807,7 @@ function labHTML(id){
       +'<div id="fallBall"></div><div id="fallGround"></div></div>'
       +'<button class="btn" onclick="dropBall()">▶ 释放小球</button><button class="btn ghost" onclick="resetBall()">复位</button>'
       +'<div class="readout" id="fallOut">高度 h = 5 m（取 g = 10 m/s²）<br>点“释放小球”，看它多快落地。</div>'
+      +'<div class="fdiag"><div class="dt">受力示意图 · 自由落体</div>'+fallForceSVG()+'</div>'
       +'<div class="note">自由落体只受重力：下落高度 h = ½gt²，落地速度 v = gt（高中公式）。同一高度，轻重不同的物体同时落地。弹力在哪？弹簧被拉长时，弹簧会产生弹力把物体往回拉——去第 1 课的弹簧测力计试试。</div>';
   }
   if(id==="pressure"){
@@ -756,6 +816,9 @@ function labHTML(id){
       +'<div class="sliderRow"><label>受力面积 S <output id="psOut">10 cm²</output></label>'
       +'<input type="range" id="ps" min="1" max="50" step="1" value="10" oninput="expPressure()"></div>'
       +'<div class="readout" id="pressureOut"></div>'
+      +'<div class="fdiag"><div class="dt">受力示意图 · 砖压在海绵上</div>'+pressureForceSVG()+'</div>'
+      +'<div class="note">试试把砖立起来：受力面积从 10 cm² 变成 1 cm²，压强变成几倍？</div>'
+      +'<button class="btn ghost" onclick="pressureStandUp()">把砖立起来试试</button>'
       +'<div class="note">压强 p = F ÷ S。面积越小，压强越大——这就是图钉尖、刀刃锋利的原因。</div>';
   }
   if(id==="work"){
@@ -771,6 +834,7 @@ function labHTML(id){
       +'<button class="btn" onclick="liftWork()">▶ 提起来</button><button class="btn ghost" onclick="lowerWork()">放下来</button>'
       +'<div class="readout" id="workOut"></div>'
       +'<div class="note">滑轮组省力不省功：拉力 F = G ÷ n 变小了，但拉绳距离 s = n·h 变长了，做功 W = F·s = G·h 不变。</div>'
+      +'<div class="fdiag"><div class="dt">受力示意图 · 提重物时</div>'+pulleyForceSVG()+'</div>'
       +'<h4>实验二 · 动能和势能互相转化</h4>'
       +'<div id="energyTrack"><div id="energyBall"></div><div id="energyGround"></div></div>'
       +'<button class="btn" onclick="dropEnergyBall()">▶ 让小球下落</button><button class="btn ghost" onclick="resetEnergyBall()">复位</button>'
@@ -779,8 +843,110 @@ function labHTML(id){
   }
   return "";
 }
+/* ================= 受力示意图（SVG，箭头带字母；斜面与杠杆的箭头跟着滑块变） ================= */
+function mkMarker(id,color){return '<defs><marker id="'+id+'" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="'+color+'"/></marker></defs>'}
+function springForceSVG(){
+  return '<svg width="200" height="150" viewBox="0 0 200 150">'
+    +mkMarker("mSpR","#d64545")+mkMarker("mSpT","#0d9488")
+    +'<line x1="20" y1="10" x2="180" y2="10" stroke="#12314e" stroke-width="3"/>'
+    +'<path d="M100 10 q14 8 0 16 q-14 8 0 16 q14 8 0 16" fill="none" stroke="#d64545" stroke-width="2.5"/>'
+    +'<rect x="78" y="62" width="44" height="30" rx="5" fill="#e07b24"/>'
+    +'<line x1="66" y1="92" x2="66" y2="56" stroke="#0d9488" stroke-width="2.5" marker-end="url(#mSpT)"/>'
+    +'<text x="52" y="72" font-size="14" font-weight="700" fill="#0d9488" text-anchor="middle">F</text>'
+    +'<text x="52" y="88" font-size="10" fill="#6b7280" text-anchor="middle">拉力</text>'
+    +'<line x1="134" y1="72" x2="134" y2="108" stroke="#d64545" stroke-width="2.5" marker-end="url(#mSpR)"/>'
+    +'<text x="148" y="88" font-size="14" font-weight="700" fill="#d64545" text-anchor="middle">G</text>'
+    +'<text x="148" y="104" font-size="10" fill="#6b7280" text-anchor="middle">重力</text>'
+    +'</svg>';
+}
+function leverForceSVG(f1,l1,l2){
+  var x1=Math.max(28,Math.min(112,120-l1*150)), x2=Math.max(128,Math.min(212,120+l2*150));
+  var len1=Math.max(8,Math.min(35,f1*0.7)), len2=8;
+  var lx1=x1, lx2=x2;
+  if(lx2-lx1<52){lx1=Math.max(24,lx1-14);lx2=Math.min(216,lx2+14)}
+  return '<svg width="240" height="130" viewBox="0 0 240 130">'
+    +mkMarker("mLvR","#d64545")
+    +'<line x1="15" y1="88" x2="225" y2="88" stroke="#a0714a" stroke-width="5" stroke-linecap="round"/>'
+    +'<path d="M110 110 L130 110 L120 88 Z" fill="#12314e"/>'
+    +'<line x1="'+x1+'" y1="88" x2="'+x1+'" y2="'+(88+len1)+'" stroke="#d64545" stroke-width="2.5" marker-end="url(#mLvR)"/>'
+    +'<line x1="'+x2+'" y1="88" x2="'+x2+'" y2="'+(88+len2)+'" stroke="#d64545" stroke-width="2.5" marker-end="url(#mLvR)"/>'
+    +'<text x="'+lx1+'" y="80" font-size="12" font-weight="700" fill="#d64545" text-anchor="middle">F1='+f1+'N</text>'
+    +'<text x="'+lx2+'" y="80" font-size="12" font-weight="700" fill="#d64545" text-anchor="middle">F2=10N</text>'
+    +'<text x="120" y="124" font-size="11" fill="#6b7280" text-anchor="middle">支点 O</text>'
+    +'</svg>';
+}
+function pulleyForceSVG(){
+  return '<svg width="200" height="150" viewBox="0 0 200 150">'
+    +mkMarker("mPuT","#0d9488")+mkMarker("mPuR","#d64545")
+    +'<line x1="20" y1="12" x2="180" y2="12" stroke="#12314e" stroke-width="3"/>'
+    +'<line x1="82" y1="12" x2="82" y2="62" stroke="#8a94a3" stroke-width="2.5"/>'
+    +'<line x1="118" y1="12" x2="118" y2="62" stroke="#8a94a3" stroke-width="2.5"/>'
+    +'<circle cx="100" cy="62" r="18" fill="#f2f4f6" stroke="#12314e" stroke-width="2.5"/>'
+    +'<circle cx="100" cy="62" r="3" fill="#12314e"/>'
+    +'<line x1="82" y1="56" x2="82" y2="32" stroke="#0d9488" stroke-width="2.5" marker-end="url(#mPuT)"/>'
+    +'<line x1="118" y1="56" x2="118" y2="32" stroke="#0d9488" stroke-width="2.5" marker-end="url(#mPuT)"/>'
+    +'<text x="68" y="44" font-size="13" font-weight="700" fill="#0d9488" text-anchor="middle">F</text>'
+    +'<text x="132" y="44" font-size="13" font-weight="700" fill="#0d9488" text-anchor="middle">F</text>'
+    +'<line x1="100" y1="80" x2="100" y2="86" stroke="#8a94a3" stroke-width="2"/>'
+    +'<rect x="82" y="86" width="36" height="26" rx="4" fill="#e07b24"/>'
+    +'<line x1="100" y1="112" x2="100" y2="138" stroke="#d64545" stroke-width="2.5" marker-end="url(#mPuR)"/>'
+    +'<text x="114" y="130" font-size="13" font-weight="700" fill="#d64545" text-anchor="middle">G</text>'
+    +'</svg>';
+}
+function inclineForceSVG(th,G,gx,N,f){
+  var rad=th*Math.PI/180, cx=Math.cos(rad), sx=Math.sin(rad), s=2.4;
+  var r1=function(v){return Math.round(v*10)/10};
+  var x2=r1(20+200*cx), y2=r1(150-200*sx);
+  var ccx=20+100*cx, ccy=150-100*sx; /* 小车放在斜面中点，箭头有地方伸展 */
+  var gL=r1(G*s), gxL=r1(gx*s), nL=r1(N*s), fL=r1(Math.max(10,f*s));
+  /* 箭头从小车边缘出发（小车半对角约 14），不要藏在车身底下 */
+  var gS=[r1(ccx),r1(ccy+9)], gT=[r1(ccx),r1(ccy+9+gL)];
+  var gxS=[r1(ccx-14*cx),r1(ccy+14*sx)], gxT=[r1(ccx-(14+gxL)*cx),r1(ccy+(14+gxL)*sx)];
+  var nS=[r1(ccx-14*sx),r1(ccy-14*cx)], nT=[r1(ccx-(14+nL)*sx),r1(ccy-(14+nL)*cx)];
+  var fS=[r1(ccx+14*cx),r1(ccy-14*sx)], fT=[r1(ccx+(14+fL)*cx),r1(ccy-(14+fL)*sx)];
+  return '<svg width="260" height="170" viewBox="0 0 260 170">'
+    +mkMarker("mInR","#d64545")+mkMarker("mInO","#e07b24")+mkMarker("mInB","#3b82f6")+mkMarker("mInT","#0d9488")
+    +'<polygon points="20,150 '+x2+','+y2+' '+x2+',150" fill="#e8dcc0" stroke="#b98d5e" stroke-width="2"/>'
+    +'<line x1="10" y1="150" x2="250" y2="150" stroke="#12314e" stroke-width="2"/>'
+    +'<line x1="'+gS[0]+'" y1="'+gS[1]+'" x2="'+gT[0]+'" y2="'+gT[1]+'" stroke="#d64545" stroke-width="2.5" marker-end="url(#mInR)"/>'
+    +'<line x1="'+gxS[0]+'" y1="'+gxS[1]+'" x2="'+gxT[0]+'" y2="'+gxT[1]+'" stroke="#e07b24" stroke-width="2.5" marker-end="url(#mInO)"/>'
+    +'<line x1="'+nS[0]+'" y1="'+nS[1]+'" x2="'+nT[0]+'" y2="'+nT[1]+'" stroke="#3b82f6" stroke-width="2.5" marker-end="url(#mInB)"/>'
+    +'<line x1="'+fS[0]+'" y1="'+fS[1]+'" x2="'+fT[0]+'" y2="'+fT[1]+'" stroke="#0d9488" stroke-width="2.5" marker-end="url(#mInT)"/>'
+    +'<rect x="-13" y="-9" width="26" height="18" rx="3" fill="#3b82f6" transform="translate('+r1(ccx)+' '+r1(ccy)+') rotate('+(-th)+')"/>'
+    +'<text x="'+r1(gT[0]+11)+'" y="'+r1(gT[1]-2)+'" font-size="13" font-weight="700" fill="#d64545">G</text>'
+    +'<text x="'+r1(gxT[0]-cx*10-sx*6)+'" y="'+r1(gxT[1]+sx*10-cx*6)+'" font-size="13" font-weight="700" fill="#e07b24">Gx</text>'
+    +'<text x="'+r1(nT[0]-14)+'" y="'+r1(nT[1]-2)+'" font-size="13" font-weight="700" fill="#3b82f6">N</text>'
+    +'<text x="'+r1(fT[0]+6)+'" y="'+r1(fT[1]-4)+'" font-size="13" font-weight="700" fill="#0d9488">f</text>'
+    +'<text x="30" y="166" font-size="12" fill="#6b7280">θ = '+th+'°</text>'
+    +'</svg>';
+}
+function fallForceSVG(){
+  return '<svg width="200" height="150" viewBox="0 0 200 150">'
+    +mkMarker("mFaR","#d64545")
+    +'<line x1="100" y1="12" x2="100" y2="126" stroke="#8a94a3" stroke-width="2" stroke-dasharray="4 4"/>'
+    +'<circle cx="100" cy="34" r="13" fill="#f5b301" stroke="#e07b24" stroke-width="2"/>'
+    +'<line x1="100" y1="50" x2="100" y2="100" stroke="#d64545" stroke-width="2.5" marker-end="url(#mFaR)"/>'
+    +'<text x="114" y="78" font-size="13" font-weight="700" fill="#d64545">G</text>'
+    +'<rect x="20" y="132" width="160" height="6" fill="#c9a86a"/>'
+    +'<text x="100" y="147" font-size="11" fill="#6b7280" text-anchor="middle">只受重力，越落越快</text>'
+    +'</svg>';
+}
+function pressureForceSVG(){
+  return '<svg width="200" height="150" viewBox="0 0 200 150">'
+    +mkMarker("mPrR","#d64545")
+    +'<line x1="100" y1="28" x2="100" y2="68" stroke="#d64545" stroke-width="2.5" marker-end="url(#mPrR)"/>'
+    +'<text x="114" y="50" font-size="13" font-weight="700" fill="#d64545">F</text>'
+    +'<rect x="70" y="72" width="60" height="32" rx="3" fill="#e07b24"/>'
+    +'<rect x="30" y="104" width="140" height="22" rx="4" fill="#e8dcc0" stroke="#d8cfae" stroke-width="2"/>'
+    +'<line x1="70" y1="136" x2="130" y2="136" stroke="#12314e" stroke-width="2"/>'
+    +'<line x1="70" y1="132" x2="70" y2="140" stroke="#12314e" stroke-width="2"/>'
+    +'<line x1="130" y1="132" x2="130" y2="140" stroke="#12314e" stroke-width="2"/>'
+    +'<text x="100" y="149" font-size="11" fill="#6b7280" text-anchor="middle">S 受力面积</text>'
+    +'</svg>';
+}
 function expSpring(m){
-  m=+m; var G=m/1000*10, dx=G/100*100; /* cm */
+  m=+m; var w=$("overloadWarn"); if(w) w.innerHTML=""; /* 拖回滑块就回到正常量程，超量程提示消失 */
+  var G=m/1000*10, dx=G/100*100; /* cm */
   $("mOut").textContent=m+" g";
   $("wlabel").textContent=m+"g";
   var coil=document.getElementById("coil");
@@ -793,6 +959,23 @@ function expSpring(m){
   anim.springDropT=sExtra;
   $("springOut").innerHTML="重力 G = m g = "+(m/1000)+" kg × 10 N/kg = <b class='big'>"+G.toFixed(1)+" N</b><br>弹簧伸长 Δx = F ÷ k = "+G.toFixed(1)+" ÷ 100 = <b>"+dx.toFixed(1)+" cm</b>";
 }
+function overloadSpring(){
+  /* 做错会怎样：挂 1000g（量程 5 N），弹簧拉到极限，提示超量程，可复位 */
+  $("mOut").textContent="1000 g";
+  $("wlabel").textContent="1000g";
+  var extra=Math.round(10*1.2); /* dx=10 cm */
+  document.getElementById("coil").setAttribute("d","M35 8 q16 10 0 20 q-16 10 0 20 q16 10 0 "+(20+extra)+" q-16 10 0 20");
+  document.getElementById("wbox").setAttribute("y",96+extra);
+  document.getElementById("wlabel").setAttribute("y",115+extra);
+  anim.springDropT=30; /* 拉到极限：和 500g 时一样长，再拉就坏了 */
+  $("springOut").innerHTML="重力 G = m g = 1 kg × 10 N/kg = <b class='big'>10 N</b><br>弹簧伸长 Δx = 10 cm——已经到顶了。";
+  $("overloadWarn").innerHTML='<div class="verdict stop">超量程！这只弹簧测力计的量程是 5 N（500 g），挂 1000 g 弹簧可能被拉坏，读数也不准了。</div><button class="btn" onclick="resetSpringOverload()">复位：换回 100g</button>';
+  markMastered(state.lesson);
+}
+function resetSpringOverload(){
+  var s=document.querySelector('#pBody input[type=range]'); if(s) s.value=100;
+  expSpring(100);
+}
 function expLever(){
   var f1=+document.querySelectorAll("#pBody input[type=range]")[0].value;
   var l1=+$("l1").value/10, l2=+$("l2").value/10, f2=10;
@@ -803,6 +986,8 @@ function expLever(){
   anim.leverTiltT=-4+tilt;
   $("leverOut").innerHTML="左边力矩 F1·L1 = "+f1+" × "+l1.toFixed(1)+" = <b>"+(f1*l1).toFixed(1)+" N·m</b><br>右边重物 10 N，要平衡需要的力臂 L2 = "+(f1*l1).toFixed(1)+" ÷ 10 = <b class='big'>"+(f1*l1/10).toFixed(2)+" m</b><br>你调的 L2 = "+l2.toFixed(1)+" m，需要的拉力 F2 = "+need.toFixed(1)+" N";
   $("leverVerdict").innerHTML='<div class="verdict '+(Math.abs(need-10)<0.5?"go":"stop")+'">'+(Math.abs(need-10)<0.5?"杠杆平衡了！":"还没平衡，再调调力臂")+"</div>";
+  /* 受力图跟着滑块变：F1 箭头随拉力变，位置随力臂变 */
+  var fd=$("fd-lever"); if(fd) fd.innerHTML=leverForceSVG(f1,l1,l2);
 }
 function expPulley(){
   var G=+$("pg").value, n=+$("pn").value, F=G/n;
@@ -824,6 +1009,8 @@ function expIncline(){
   anim.cartD_T=d;
   $("inclineOut").innerHTML="沿斜面分力 Gx = G·sin "+th+"° = <b>"+gx.toFixed(1)+" N</b><br>正压力 N = G·cos "+th+"° = "+N.toFixed(1)+" N，摩擦力 f ≈ 0.2 × "+N.toFixed(1)+" = <b>"+f.toFixed(1)+" N</b>";
   $("inclineVerdict").innerHTML='<div class="verdict '+(gx>f?"go":"stop")+'">'+(gx>f?"Gx ＞ f，小车会下滑":"Gx ≤ f，小车静止，被摩擦力拉住了")+"</div>";
+  /* 受力图跟着滑块变：斜面角度、Gx/N/f 箭头都重画 */
+  var fd=$("fd-incline"); if(fd) fd.innerHTML=inclineForceSVG(th,G,gx,N,f);
 }
 function sceneFallStep(t){
   /* 场景小球加速下落（5 m 对应 6 个世界单位），影子由真实灯光投出 */
@@ -838,6 +1025,7 @@ function resetSceneFall(){
 }
 function dropBall(){
   var ball=$("fallBall"); if(!ball) return;
+  markMastered(state.lesson);
   if(fallTimer) clearInterval(fallTimer);
   var t0=Date.now(), H=158; /* px for 5 m */
   fallTimer=setInterval(function(){
@@ -858,6 +1046,14 @@ function resetBall(){
   var ball=$("fallBall"); if(ball) ball.style.top="6px";
   resetSceneFall();
   if($("fallOut")) $("fallOut").innerHTML="高度 h = 5 m（取 g = 10 m/s²）<br>点“释放小球”，看它多快落地。";
+}
+function pressureStandUp(){
+  /* 做错会怎样（反向试试）：把砖立起来，面积变小，压强变大 */
+  var s=$("ps"); if(!s) return;
+  var oldS=+$("ps").value;
+  s.value=1; expPressure();
+  $("pressureOut").innerHTML+=" <br><b>面积 "+oldS+" cm² → 1 cm²（立起来了），压强变成 "+oldS+" 倍！</b>";
+  markMastered(state.lesson);
 }
 function expPressure(){
   var F=+$("pf").value, S=+$("ps").value, p=F/(S/10000);
@@ -884,6 +1080,7 @@ function expWork(){
   $("workOut").innerHTML="拉力 F = G ÷ n = "+G+" ÷ "+n+" = <b>"+F.toFixed(1)+" N</b><br>拉绳距离 s = n·h = "+n+" × "+h+" = <b>"+s+" m</b><br>做功 W = F·s = "+F.toFixed(1)+" × "+s+" = <b class='big'>"+W+" J</b>（= G·h = "+G+" × "+h+" = "+(G*h)+" J）<br>功率 P = W ÷ t = "+W+" ÷ "+t+" = <b class='big'>"+P.toFixed(1)+" W</b>";
 }
 function liftWork(){
+  markMastered(state.lesson);
   resetPulleyScene();
   setTimeout(function(){expWork()},90); /* 先放回地面再提起，升起来才看得见 */
 }
@@ -892,6 +1089,7 @@ function lowerWork(){
 }
 function dropEnergyBall(){
   var ball=$("energyBall"); if(!ball) return;
+  markMastered(state.lesson);
   if(energyTimer) clearInterval(energyTimer);
   var m=0.5, t0=Date.now();
   energyTimer=setInterval(function(){
@@ -916,6 +1114,7 @@ function resetEnergyBall(){
 /* ---- 第 4 课：惯性小演示 ---- */
 function inertiaGo(){
   var cart=$("inertiaCart"); if(!cart) return;
+  markMastered(state.lesson);
   if(inertiaTimer) clearInterval(inertiaTimer);
   var t0=Date.now(); /* 按时间算位置（2px/30ms = 66.7px/s），定时器被节流时也不会卡住 */
   inertiaTimer=setInterval(function(){
@@ -969,6 +1168,10 @@ document.querySelectorAll(".tag").forEach(function(t){
 });
 document.querySelectorAll("#tabs button").forEach(function(b){
   b.addEventListener("click",function(){state.tab=b.dataset.tab;renderAll();if(state.tab==="lab")afterLabRender()});
+});
+/* 实验页拖动任意滑块 = 做过该课实验，记为“弄懂”（pBody 整体委托，innerHTML 重绘也不丢） */
+$("pBody").addEventListener("input",function(e){
+  if(e.target&&e.target.type==="range"&&state.tab==="lab") markMastered(state.lesson);
 });
 $("prevLesson").addEventListener("click",function(){selectLesson(state.lesson===1?7:state.lesson-1)});
 $("nextLesson").addEventListener("click",function(){selectLesson(state.lesson===7?1:state.lesson+1)});
@@ -1024,6 +1227,7 @@ $("resetView").addEventListener("click",resetView);
 $("topView").addEventListener("click",resetView);
 $("runExp").addEventListener("click",function(){
   state.tab="lab";renderAll();afterLabRender();
+  markMastered(state.lesson);
   if(state.station==="fall") dropBall();
   if(state.station==="work") liftWork();
   pulseStation();
@@ -1072,6 +1276,14 @@ function tick(){
   $("clock").textContent=d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0");
 }
 setInterval(tick,1000);tick();
+/* “重设进度”：点一下变“确认清空？”，3 秒内再点才清空（防误触） */
+var resetArm=false, resetTimer=null;
+$("resetMastered").addEventListener("click",function(){
+  var self=this;
+  if(!resetArm){resetArm=true;self.textContent="确认清空？";resetTimer=setTimeout(function(){resetArm=false;self.textContent="重设进度"},3000);return}
+  clearTimeout(resetTimer);resetArm=false;self.textContent="重设进度";
+  mastered=[];saveMastered();renderProgress();renderStrip();
+});
 init3D();
 renderAll();
 </script>
