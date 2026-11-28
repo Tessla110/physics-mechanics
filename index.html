@@ -33,24 +33,9 @@ h1 small{display:block;font-size:12px;letter-spacing:.28em;color:var(--teal-d);f
   background-image:linear-gradient(rgba(18,49,78,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(18,49,78,.045) 1px,transparent 1px);
   background-size:28px 28px}
 #hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(253,251,244,.92);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:12px;color:var(--muted);white-space:nowrap}
-#stage{position:absolute;transform-origin:50% 50%;cursor:grab;touch-action:none}
+#stage{position:absolute;inset:0;cursor:grab;touch-action:none}
 #stage.dragging{cursor:grabbing}
-#labSvg{width:100%;height:100%;display:block}
-#labSvg .stn{cursor:pointer;transform-box:fill-box;transform-origin:50% 50%;transition:transform .22s ease,filter .22s ease;filter:drop-shadow(0 5px 5px rgba(18,49,78,.22))}
-#labSvg .stn:hover{transform:translateY(-5px);filter:drop-shadow(0 10px 10px rgba(18,49,78,.30)) drop-shadow(0 0 10px rgba(13,148,136,.45))}
-#labSvg .stn.sel{filter:drop-shadow(0 6px 8px rgba(18,49,78,.30)) drop-shadow(0 0 12px rgba(13,148,136,.65))}
-#labSvg .stn.pulse{animation:stnPulse .95s ease}
-@keyframes stnPulse{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-6px) scale(1.04)}100%{transform:translateY(0) scale(1)}}
-/* ---------- 场景动画：缓动 + 次级运动 ---------- */
-#sceneWeightG,#scenePulleyWeight,#sceneBrickFlat,#sceneBrickUp{transition:transform .55s cubic-bezier(.34,1.56,.64,1)}
-#scenePullArrow{transition:transform .55s cubic-bezier(.33,1,.35,1)}
-#sceneLeverArm{transform-box:view-box;transform-origin:311px 312px;transition:transform .6s cubic-bezier(.45,.05,.35,1)}
-#sceneCart{transform-box:view-box;transform-origin:745px 330px;transition:transform .6s cubic-bezier(.25,.46,.25,1)}
-#sceneCartShadow{transition:transform .6s cubic-bezier(.25,.46,.25,1)}
-#sceneCart .cwheel{transform-box:fill-box;transform-origin:50% 50%;transition:transform .6s cubic-bezier(.25,.46,.25,1)}
-#sceneSponge{transform-box:fill-box;transform-origin:50% 100%;transition:transform .55s cubic-bezier(.45,.05,.35,1)}
-#labSvg .pwheel{transform-box:fill-box;transform-origin:50% 50%;transition:transform .55s cubic-bezier(.33,1,.35,1)}
-#sceneFallBall{transform-box:fill-box;transform-origin:50% 50%;transition:transform .18s ease}
+#glCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tag{position:absolute;transform:translate(-50%,-100%);background:#fff;border:1.5px solid var(--navy);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(18,49,78,.18);z-index:3}
 .tag::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:26px;background:var(--navy)}
 .tag::before{content:"";position:absolute;left:50%;top:calc(100% + 26px);width:7px;height:7px;border-radius:50%;background:var(--navy);transform:translate(-50%,-50%)}
@@ -118,6 +103,14 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
 #fallRuler{position:absolute;left:8px;top:6px;bottom:14px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;justify-content:space-between}
 #springBox{display:flex;gap:14px;align-items:flex-start;margin:10px 0}
 #springSvg{flex:none}
+#pBody h4{font-size:15px;color:var(--navy);margin:18px 0 6px}
+#pBody h4:first-child{margin-top:0}
+#energyTrack{position:relative;height:190px;background:linear-gradient(#eef3f6,#f8f4e8);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0}
+#energyBall{position:absolute;left:50%;top:6px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f5b301,#e07b24);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#energyGround{position:absolute;left:0;right:0;bottom:0;height:8px;background:#c9a86a}
+#inertiaTrack{position:relative;height:70px;background:linear-gradient(#eef3f6,#f8f4e8);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0}
+#inertiaCart{position:absolute;left:8px;top:21px;width:34px;height:28px;border-radius:6px;background:#3b82f6;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+#inertiaCart::after{content:"";position:absolute;left:6px;bottom:-7px;width:8px;height:8px;border-radius:50%;background:#12314e;box-shadow:20px 0 0 #12314e}
 /* ---------- bottom strip ---------- */
 #strip{grid-column:2;background:var(--panel);border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:0}
 #stripTitle{font-size:13px;font-weight:800;color:var(--navy);white-space:nowrap}
@@ -143,7 +136,15 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
   #pBody{overflow:visible}
   #strip{overflow-x:auto}
   #hint{display:none}
-  #progress{min-width:150px;padding:8px 10px}
+  #progress{min-width:150px;padding:8px 10px;top:auto;bottom:66px;right:10px}
+  /* 窄屏：标签不再悬空投影，改成顶部一排可横向滑动的芯片，永不重叠 */
+  #stage{display:flex;flex-wrap:wrap;gap:6px;padding:10px;align-content:flex-start;pointer-events:none}
+  #glCanvas{pointer-events:auto}
+  .tag{position:static;transform:none;margin:0;pointer-events:auto}
+  .tag::after,.tag::before{display:none}
+  #toolbar{gap:2px;padding:4px}
+  #toolbar button{min-width:32px;height:32px;white-space:nowrap;flex:none}
+  #toolbar button b{display:none}
   input[type=range]{height:36px}
   .btn{padding:12px 20px}
   .tag{padding:6px 14px;font-size:14px}
@@ -170,173 +171,6 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
   <section id="scene">
     <div id="hint">拖动或 WASD 平移 · Q / E 旋转 · 滚轮缩放 · 空格做实验</div>
     <div id="stage">
-      <svg id="labSvg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid meet" aria-label="力学实验室场景">
-        <defs>
-          <linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b983"/><stop offset=".55" stop-color="#c99a63"/><stop offset="1" stop-color="#a67c4e"/></linearGradient>
-          <linearGradient id="gWoodDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98d5e"/><stop offset="1" stop-color="#8a6a3e"/></linearGradient>
-          <linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f4f6"/><stop offset=".5" stop-color="#aab4bd"/><stop offset="1" stop-color="#6b7680"/></linearGradient>
-          <linearGradient id="gMetalDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a94a3"/><stop offset="1" stop-color="#4b5560"/></linearGradient>
-          <linearGradient id="gNavy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4266"/><stop offset="1" stop-color="#0e2a44"/></linearGradient>
-          <linearGradient id="gTeal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f766e"/></linearGradient>
-          <linearGradient id="gOrange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f59e4d"/><stop offset=".55" stop-color="#e07b24"/><stop offset="1" stop-color="#c96a1a"/></linearGradient>
-          <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset=".55" stop-color="#3b82f6"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
-          <linearGradient id="gYellow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset=".55" stop-color="#f5b301"/><stop offset="1" stop-color="#e07b24"/></linearGradient>
-          <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#eef3f6" stop-opacity=".85"/></linearGradient>
-          <linearGradient id="gSlope" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f1e2"/><stop offset="1" stop-color="#ddd2b2"/></linearGradient>
-          <radialGradient id="rBall" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fde68a"/><stop offset=".45" stop-color="#f5b301"/><stop offset="1" stop-color="#d97706"/></radialGradient>
-        </defs>
-        <!-- back wall doodles -->
-        <g font-family="PingFang SC, Microsoft YaHei, sans-serif">
-          <rect x="52" y="36" width="150" height="96" rx="8" fill="#12314e"/>
-          <text x="66" y="66" font-size="15" fill="#7fe3d4" font-weight="700">G = mg</text>
-          <text x="66" y="92" font-size="15" fill="#f5b301" font-weight="700">F1L1 = F2L2</text>
-          <text x="66" y="118" font-size="15" fill="#fff" font-weight="700">p = F / S</text>
-          <text x="1050" y="70" font-size="14" fill="#8a94a3">重力向下 · 摩擦向后</text>
-          <text x="1050" y="92" font-size="14" fill="#8a94a3">惯性保持运动状态</text>
-        </g>
-        <!-- bench: extruded, with a visible front face so it has thickness -->
-        <g>
-          <rect x="30" y="382" width="1140" height="16" rx="6" fill="url(#gWood)"/>
-          <rect x="30" y="382" width="1140" height="6" rx="3" fill="#e8c99a"/>
-          <rect x="30" y="398" width="1140" height="14" fill="url(#gWoodDark)"/>
-          <rect x="30" y="398" width="1140" height="2" fill="#8a6a3e" opacity=".5"/>
-          <rect x="70" y="412" width="14" height="106" fill="url(#gWoodDark)"/>
-          <rect x="1116" y="412" width="14" height="106" fill="url(#gWoodDark)"/>
-          <line x1="0" y1="518" x2="1200" y2="518" stroke="#c9b896" stroke-width="2"/>
-        </g>
-        <!-- ground shadows -->
-        <g fill="#12314e" opacity=".13">
-          <ellipse cx="122" cy="388" rx="58" ry="7"/>
-          <ellipse cx="330" cy="388" rx="108" ry="8"/>
-          <ellipse cx="542" cy="388" rx="72" ry="8"/>
-          <ellipse cx="745" cy="388" rx="98" ry="8"/>
-          <ellipse cx="938" cy="520" rx="46" ry="6"/>
-          <ellipse cx="1098" cy="388" rx="88" ry="8"/>
-        </g>
-        <!-- 1 spring scale -->
-        <g id="st-spring" class="stn">
-          <rect x="86" y="330" width="70" height="52" rx="6" fill="url(#gNavy)"/>
-          <rect x="86" y="330" width="70" height="6" rx="3" fill="#2a5a7d"/>
-          <rect x="116" y="180" width="8" height="152" fill="url(#gMetalDark)"/>
-          <rect x="96" y="172" width="48" height="14" rx="4" fill="url(#gMetalDark)"/>
-          <path id="sceneCoil" d="M120 196 q14 10 0 20 q-14 10 0 20 q14 10 0 20 q-14 10 0 20 q14 10 0 20" fill="none" stroke="#d64545" stroke-width="3.5"/>
-          <rect id="scenePointer" x="100" y="296" width="40" height="10" rx="3" fill="url(#gBlue)"/>
-          <line id="sceneHook" x1="120" y1="306" x2="120" y2="322" stroke="#5b6470" stroke-width="3"/>
-          <g id="sceneWeightG">
-            <rect x="98" y="322" width="44" height="34" rx="5" fill="url(#gOrange)"/>
-            <rect x="102" y="325" width="36" height="4" rx="2" fill="#fff" opacity=".35"/>
-            <text id="sceneWeightLabel" x="120" y="345" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">500g</text>
-          </g>
-          <rect x="150" y="236" width="34" height="64" rx="5" fill="url(#gGlass)" stroke="#d8cfae"/>
-          <line x1="158" y1="252" x2="176" y2="252" stroke="#0d9488" stroke-width="2"/>
-          <line x1="158" y1="268" x2="176" y2="268" stroke="#c9b896" stroke-width="2"/>
-          <line x1="158" y1="284" x2="176" y2="284" stroke="#c9b896" stroke-width="2"/>
-          <polygon points="146,268 158,264 158,272" fill="#d64545"/>
-        </g>
-        <!-- 2 lever -->
-        <g id="st-lever" class="stn">
-          <polygon points="330,382 292,382 311,318" fill="url(#gNavy)"/>
-          <g id="sceneLeverArm" style="transform:rotate(-4deg)">
-            <rect x="238" y="306" width="184" height="12" rx="6" fill="url(#gWood)"/>
-            <rect x="238" y="306" width="184" height="3" rx="1.5" fill="#fff" opacity=".35"/>
-            <rect x="252" y="272" width="34" height="34" rx="5" fill="url(#gOrange)"/>
-            <rect x="255" y="275" width="28" height="4" rx="2" fill="#fff" opacity=".35"/>
-            <text x="269" y="294" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">10N</text>
-            <rect x="380" y="288" width="30" height="30" rx="5" fill="url(#gBlue)"/>
-            <rect x="383" y="291" width="24" height="4" rx="2" fill="#fff" opacity=".35"/>
-            <text x="395" y="308" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">5N</text>
-          </g>
-          <line x1="311" y1="318" x2="311" y2="306" stroke="#5b6470" stroke-width="3"/>
-        </g>
-        <!-- 3 pulley -->
-        <g id="st-pulley" class="stn">
-          <rect x="478" y="180" width="10" height="202" fill="url(#gMetalDark)"/>
-          <rect x="596" y="180" width="10" height="202" fill="url(#gMetalDark)"/>
-          <rect x="470" y="168" width="144" height="14" rx="5" fill="url(#gNavy)"/>
-          <rect x="470" y="168" width="144" height="4" rx="2" fill="#2a5a7d"/>
-          <g id="sceneWheelL" class="pwheel">
-            <circle cx="512" cy="216" r="22" fill="url(#gGlass)" stroke="#12314e" stroke-width="3"/>
-            <line x1="512" y1="216" x2="512" y2="198" stroke="#12314e" stroke-width="2.5"/>
-            <circle cx="512" cy="216" r="7" fill="#12314e"/>
-          </g>
-          <g id="sceneWheelR" class="pwheel">
-            <circle cx="572" cy="216" r="22" fill="url(#gGlass)" stroke="#12314e" stroke-width="3"/>
-            <line x1="572" y1="216" x2="572" y2="198" stroke="#12314e" stroke-width="2.5"/>
-            <circle cx="572" cy="216" r="7" fill="#12314e"/>
-          </g>
-          <path d="M512 194 L512 182 M572 194 L572 182" stroke="#8a94a3" stroke-width="2.5"/>
-          <path id="sceneRopeL" d="M490 216 L490 300" stroke="#8a94a3" stroke-width="2.5"/>
-          <path id="sceneRopeR" d="M594 216 L594 300" stroke="#8a94a3" stroke-width="2.5"/>
-          <path d="M512 238 L572 238" stroke="#8a94a3" stroke-width="2.5"/>
-          <g id="scenePulleyWeight">
-            <rect x="468" y="300" width="44" height="36" rx="5" fill="url(#gOrange)"/>
-            <rect x="472" y="303" width="36" height="4" rx="2" fill="#fff" opacity=".35"/>
-            <text x="490" y="323" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">20N</text>
-          </g>
-          <g id="scenePullArrow">
-            <path d="M594 300 L594 340 L616 340" fill="none" stroke="#d64545" stroke-width="3"/>
-            <polygon points="616,332 628,340 616,348" fill="#d64545"/>
-            <text x="600" y="368" font-size="12" fill="#d64545" font-weight="700">拉</text>
-          </g>
-        </g>
-        <!-- 4 incline -->
-        <g id="st-incline" class="stn">
-          <polygon points="660,382 830,382 830,272" fill="url(#gSlope)" stroke="#b98d5e" stroke-width="2"/>
-          <polygon points="660,382 830,382 830,272" fill="none" stroke="#12314e" stroke-width="1.5" opacity=".25"/>
-          <line x1="660" y1="382" x2="830" y2="272" stroke="#12314e" stroke-width="3"/>
-          <ellipse id="sceneCartShadow" cx="745" cy="388" rx="30" ry="5" fill="#12314e" opacity=".13"/>
-          <g id="sceneCart" style="transform:translate(0px,0px) rotate(-35deg)">
-            <rect x="720" y="306" width="52" height="40" rx="6" fill="url(#gBlue)"/>
-            <rect x="723" y="309" width="46" height="5" rx="2.5" fill="#fff" opacity=".35"/>
-            <g class="cwheel" id="sceneCartWheel1">
-              <circle cx="732" cy="350" r="6" fill="#12314e"/>
-              <line x1="732" y1="350" x2="732" y2="345" stroke="#fff" stroke-width="1.6"/>
-            </g>
-            <g class="cwheel" id="sceneCartWheel2">
-              <circle cx="760" cy="350" r="6" fill="#12314e"/>
-              <line x1="760" y1="350" x2="760" y2="345" stroke="#fff" stroke-width="1.6"/>
-            </g>
-          </g>
-          <line x1="700" y1="300" x2="660" y2="278" stroke="#d64545" stroke-width="3"/>
-          <polygon points="660,278 676,274 672,288" fill="#d64545"/>
-          <text x="640" y="268" font-size="12" fill="#d64545" font-weight="700">f</text>
-          <text x="800" y="258" font-size="13" fill="#12314e" font-weight="700">θ</text>
-        </g>
-        <!-- 5 free fall -->
-        <g id="st-fall" class="stn">
-          <rect x="934" y="150" width="8" height="232" fill="url(#gMetalDark)"/>
-          <rect x="906" y="142" width="64" height="12" rx="4" fill="url(#gMetalDark)"/>
-          <circle id="sceneFallBall" cx="938" cy="180" r="17" fill="url(#rBall)" stroke="#d97706" stroke-width="3"/>
-          <line x1="938" y1="205" x2="938" y2="500" stroke="#8a94a3" stroke-width="2" stroke-dasharray="5 7"/>
-          <path d="M928 230 l20 0 M928 260 l20 0 M928 290 l20 0 M928 320 l20 0 M928 350 l20 0 M928 380 l20 0 M928 410 l20 0 M928 440 l20 0 M928 470 l20 0" stroke="#c9b896" stroke-width="2"/>
-          <rect x="900" y="500" width="76" height="18" rx="4" fill="url(#gWood)"/>
-          <ellipse id="sceneFallShadow" cx="938" cy="519" rx="10" ry="4" fill="#12314e" opacity=".08"/>
-          <text x="990" y="240" font-size="13" fill="#12314e" font-weight="700">v 越来越快</text>
-        </g>
-        <!-- 6 pressure -->
-        <g id="st-pressure" class="stn">
-          <g id="sceneSponge">
-            <rect x="1020" y="352" width="150" height="30" rx="6" fill="url(#gSlope)" stroke="#d8cfae"/>
-            <path d="M1020 382 q10 12 25 0 q10 12 25 0 q10 12 25 0 q10 12 25 0 q10 12 25 0 q10 12 25 0" fill="none" stroke="#b98d5e" stroke-width="2"/>
-          </g>
-          <g id="sceneBrickFlat">
-            <rect x="1032" y="300" width="56" height="52" rx="4" fill="url(#gOrange)"/>
-            <rect x="1036" y="304" width="48" height="4" rx="2" fill="#fff" opacity=".35"/>
-            <text x="1060" y="330" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">平放</text>
-            <line x1="1060" y1="272" x2="1060" y2="296" stroke="#d64545" stroke-width="3"/>
-            <polygon points="1060,296 1054,284 1066,284" fill="#d64545"/>
-            <text x="1060" y="262" font-size="12" fill="#d64545" font-weight="700">F</text>
-          </g>
-          <g id="sceneBrickUp">
-            <rect x="1112" y="272" width="26" height="80" rx="4" fill="url(#gBlue)"/>
-            <rect x="1115" y="276" width="4" height="72" rx="2" fill="#fff" opacity=".35"/>
-            <text x="1125" y="316" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">立</text>
-            <line x1="1125" y1="244" x2="1125" y2="268" stroke="#d64545" stroke-width="3"/>
-            <polygon points="1125,268 1119,256 1131,256" fill="#d64545"/>
-            <text x="1125" y="234" font-size="12" fill="#d64545" font-weight="700">F</text>
-          </g>
-        </g>
-      </svg>
       <div class="tag" data-st="spring" style="left:10%;top:30%">弹簧测力计</div>
       <div class="tag" data-st="lever" style="left:27.5%;top:44%">杠杆</div>
       <div class="tag" data-st="pulley" style="left:45%;top:24%">滑轮组</div>
@@ -382,6 +216,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
     <button class="navBtn" id="nextLesson" title="下一课">›</button>
   </footer>
 </div>
+<script src="three.min.js"></script>
 <script>
 "use strict";
 /* ================= 数据 ================= */
@@ -404,7 +239,7 @@ var LESSONS=[
  {id:6,title:"杠杆与滑轮",sub:"F1L1=F2L2 · 省力机械",st:"lever",
   points:["杠杆平衡条件：动力×动力臂 = 阻力×阻力臂，即 F1L1 = F2L2。","定滑轮不省力，只改变方向；动滑轮省一半力，但要多拉一倍距离。","滑轮组既省力又改变方向，承担物重的绳子有几股，拉力就是物重的几分之一。"],
   formula:{name:"滑轮组",expr:"F = (G + G动) / n",note:"n 是承担物重的绳子股数；不计动滑轮重和摩擦时 F = G / n。"}},
- {id:7,title:"功和机械能",sub:"W=Fs · P=W/t",st:"lever",
+ {id:7,title:"功和机械能",sub:"W=Fs · P=W/t",st:"work",
   points:["做功的两个必要因素：作用在物体上的力，和物体在力的方向上通过的距离。","功率是做功快慢的物理量，单位瓦特（W）。","动能与速度、质量有关；重力势能与高度、质量有关；动能和势能可以相互转化。"],
   formula:{name:"功",expr:"W = F s",note:"单位：焦耳，简称焦，符号 J。功率：P = W / t，单位瓦特（W）。"}}
 ];
@@ -435,10 +270,315 @@ var STATIONS={
  pressure:{name:"压强台",lesson:5,sub:"同样的力，压在刀刃上和压在桌面上，效果天差地别。",
   parts:[["砖块","同样的重力，平放与立放受力面积不同"],["海绵垫","受压下陷多少，显示压力作用效果"],["压力箭头","F 相同，效果却不同"],["受力面积 S","平放面积大，立放面积小"]],
   formulas:[
-   {name:"压强",expr:"p = F / S",ex:"F = 50 N，S = 0.001 m²（10 cm²）",res:"p = 50 ÷ 0.001 = <b>50 000 Pa = 50 kPa</b>",note:"面积缩小到 1/10，压强就增大到 10 倍。"}]}
+   {name:"压强",expr:"p = F / S",ex:"F = 50 N，S = 0.001 m²（10 cm²）",res:"p = 50 ÷ 0.001 = <b>50 000 Pa = 50 kPa</b>",note:"面积缩小到 1/10，压强就增大到 10 倍。"}]},
+ work:{name:"功和机械能",lesson:7,sub:"用滑轮组把重物提起来：省力不省功；再看小球下落，重力势能变成动能。",
+  parts:[["滑轮组","省力提重物，拉力 F = G ÷ n"],["重物","被提升的物体，是做功的对象"],["绳子","拉动的距离 s = n·h，比提升高度长"],["计时器","测做功用了多少时间，用来算功率"],["小球","下落时重力势能变成动能"]],
+  formulas:[
+   {name:"做功",expr:"W = F s",ex:"G = 20 N，n = 2 股，h = 2 m，t = 4 s",res:"F = 10 N，s = 4 m，W = 10 × 4 = <b>40 J</b>",note:"滑轮组省力不省功：W = F·s = G·h，始终是 40 J。"},
+   {name:"功率",expr:"P = W / t",ex:"W = 40 J，t = 4 s",res:"P = 40 ÷ 4 = <b>10 W</b>",note:"同样做 40 J 的功，用时越短，功率越大。"},
+   {name:"动能与势能（高中衔接）",expr:"Ep = m g h，Ek = ½ m v²",ex:"m = 0.5 kg，h = 5 m，落地 v = 10 m/s",res:"Ep = 25 J → Ek = <b>25 J</b>",note:"定量公式为高中衔接；初中先记住：越高、越重，重力势能越大；越快、越重，动能越大。"}]}
 };
 var state={station:"spring",lesson:1,tab:"overview",explored:{}};
-var fallTimer=null;
+var fallTimer=null, energyTimer=null, inertiaTimer=null;
+
+/* ================= Three.js 3D 场景 =================
+   参考站的做法：真实 WebGL 场景（正交等距相机 + ACES 色调映射 +
+   PCF 软阴影 + 方向光/半球光），SVG 只剩标签线。器材按原来的
+   左右顺序摆在同一张木实验台上，动画钩子与原来一一对应。 */
+var S3=null;          /* 场景句柄 */
+var PX=0.03;          /* 旧 SVG 像素 → 世界单位 */
+var FALL_TOP=6.65, FALL_BOTTOM=0.65; /* 自由落体小球：顶/底（相对实验台面） */
+/* 动画状态：每项都有当前值与目标值，每帧做阻尼插值（代替原来的 CSS transition） */
+var anim={springDrop:0,springDropT:0,leverTilt:-4,leverTiltT:-4,
+  pulleyLift:0,pulleyLiftT:0,pulleyPull:0,pulleyPullT:0,wheelAng:0,wheelAngT:0,
+  cartD:0,cartD_T:0,sink:0,sinkT:0,fallY:FALL_TOP,squashUntil:0,pulse:null};
+
+function M(color,rough,metal){return new THREE.MeshStandardMaterial({color:color,roughness:(rough===undefined?0.65:rough),metalness:(metal===undefined?0.05:metal)})}
+function box(w,h,d,mat,x,y,z,parent){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||S3.scene).add(m);return m}
+function cyl(rt,rb,h,mat,x,y,z,parent,seg){var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||24),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||S3.scene).add(m);return m}
+function cone(r,h,mat,x,y,z,parent){var m=new THREE.Mesh(new THREE.ConeGeometry(r,h,20),mat);m.position.set(x,y,z);m.castShadow=true;(parent||S3.scene).add(m);return m}
+
+function buildSpring(g){
+  var navy=M(0x12314e,0.5), metal=M(0x9aa4ae,0.35,0.6), metalD=M(0x4b5560,0.4,0.6),
+      red=M(0xd64545,0.5,0.2), orange=M(0xe07b24,0.55), blue=M(0x3b82f6,0.5),
+      glass=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.15,metalness:0.1,transparent:true,opacity:0.55});
+  box(1.5,1.0,1.1,navy,0,0.5,0,g);                       /* 底座 */
+  box(1.5,0.08,1.1,M(0x2a5a7d,0.5),0,1.0,0,g);
+  cyl(0.06,0.06,3.4,metalD,0,2.7,0,g);                    /* 立杆 */
+  box(0.9,0.22,0.22,metalD,0,4.4,0,g);                    /* 顶横梁 */
+  /* 弹簧：螺旋管，顶端固定在 y=4.3，向下伸 1.4；拉伸时沿 Y 缩放 */
+  var pts=[];for(var i=0;i<=60;i++){var a=i/60*Math.PI*2*5;pts.push(new THREE.Vector3(Math.cos(a)*0.26,4.3-i/60*1.4,Math.sin(a)*0.26))}
+  var coil=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),220,0.045,8),red);
+  coil.castShadow=true;g.add(coil);
+  /* 刻度玻璃 + 刻度线 */
+  box(0.5,1.6,0.12,glass,0.95,2.9,0,g);
+  [2.5,2.9,3.3].forEach(function(y){box(0.34,0.04,0.02,M(0xc9b896,0.6),0.95,y,0.07,g)});
+  var pointer=box(0.85,0.14,0.14,blue,0.45,2.9,0,g);      /* 指针 */
+  /* 挂钩 + 钩码：一个组，整体下沉 */
+  var wg=new THREE.Group();wg.position.set(0,2.9,0);g.add(wg);
+  cyl(0.03,0.03,0.35,metal,0,-0.15,0,wg);
+  box(0.85,0.65,0.65,orange,0,-0.55,0,wg);
+  box(0.85,0.08,0.65,M(0xffffff,0.4),0,-0.32,0,wg);
+  return {coil:coil,weight:wg,pointer:pointer};
+}
+function buildLever(g){
+  var wood=M(0xc99a63,0.7), woodL=M(0xe0b983,0.7), navy=M(0x12314e,0.5),
+      orange=M(0xe07b24,0.55), blue=M(0x3b82f6,0.5);
+  /* 支点：三角棱柱 */
+  var shape=new THREE.Shape();shape.moveTo(-0.75,0);shape.lineTo(0.75,0);shape.lineTo(0,1.5);shape.closePath();
+  var geo=new THREE.ExtrudeGeometry(shape,{depth:0.5,bevelEnabled:false});geo.translate(0,0,-0.25);
+  var ful=new THREE.Mesh(geo,navy);ful.castShadow=true;ful.receiveShadow=true;g.add(ful);
+  /* 杠杆臂：绕支点顶端转动，梁和两边重物是一体的 */
+  var arm=new THREE.Group();arm.position.set(0,1.5,0);g.add(arm);
+  box(4.6,0.34,0.55,M(0xa0714a,0.7),0,0.11,0,arm);         /* 梁加粗加深，跟台面区分开 */
+  box(4.6,0.05,0.55,woodL,0,0.26,0,arm);
+  box(0.7,0.7,0.7,orange,-1.6,0.63,0,arm);
+  box(0.6,0.6,0.6,blue,1.6,0.58,0,arm);
+  return {arm:arm};
+}
+function buildPulley(g){
+  var metalD=M(0x4b5560,0.4,0.6), navy=M(0x12314e,0.5), glass=M(0xf2f4f6,0.25,0.3),
+      orange=M(0xe07b24,0.55), ropeM=M(0x8a94a3,0.6,0.4), red=M(0xd64545,0.5,0.2);
+  box(0.18,3.6,0.18,metalD,-1.1,1.8,0,g);                 /* 两根立柱 */
+  box(0.18,3.6,0.18,metalD,1.1,1.8,0,g);
+  box(2.6,0.25,0.3,navy,0,3.7,0,g);                       /* 顶梁 */
+  function wheel(x){
+    var w=new THREE.Group();w.position.set(x,3.35,0);g.add(w);
+    var disc=cyl(0.42,0.42,0.16,glass,0,0,0,w);disc.rotation.x=Math.PI/2;
+    var rim=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.05,10,32),navy);rim.castShadow=true;w.add(rim);
+    box(0.7,0.08,0.06,navy,0,0,0.1,w);                    /* 辐条 */
+    var hub=cyl(0.1,0.1,0.24,navy,0,0,0,w);hub.rotation.x=Math.PI/2;
+    return w;
+  }
+  var wheelL=wheel(-0.55), wheelR=wheel(0.55);
+  /* 绳子：单位高圆柱，每帧按长度缩放 + 定位 */
+  function rope(x){var r=cyl(0.035,0.035,1,ropeM,x,2,0,g,8);r.castShadow=false;return r}
+  var ropeL=rope(-0.97), ropeR=rope(0.97);
+  box(1.1,0.04,0.04,ropeM,0,2.93,0,g);                    /* 轮间横绳 */
+  /* 重物：组，整体升降 */
+  var pw=new THREE.Group();pw.position.set(-0.97,0.9,0);g.add(pw);
+  box(0.85,0.7,0.7,orange,0,0,0,pw);
+  box(0.85,0.08,0.7,M(0xffffff,0.4),0,0.22,0,pw);
+  /* 拉绳箭头：红色，跟着拉绳端下移 */
+  var pa=new THREE.Group();pa.position.set(0.97,1.25,0);g.add(pa);
+  cyl(0.04,0.04,0.5,red,0,-0.1,0,pa,8);
+  var arr=cone(0.13,0.28,red,0,-0.48,0,pa);arr.rotation.x=Math.PI;
+  return {wheelL:wheelL,wheelR:wheelR,ropeL:ropeL,ropeR:ropeR,pulleyWeight:pw,arrow:pa};
+}
+function buildIncline(g){
+  var slope=M(0xdcc99a,0.85), wood=M(0xc99a63,0.7), blue=M(0x3b82f6,0.5), dark=M(0x12314e,0.5);
+  var ramp=box(4.2,0.25,1.6,slope,0,1.14,0,g);ramp.rotation.z=0.576;   /* 33° 斜面，左低右高 */
+  box(0.25,2.1,0.25,wood,1.5,1.05,0,g);                   /* 右端支撑柱 */
+  box(4.2,0.04,1.6,M(0xb98d5e,0.7),0,1.28,0,g).rotation.z=0.576;
+  /* 小车：放在斜面上，沿斜面滑动；车轮是子对象，跟着转 */
+  var cart=new THREE.Group();cart.rotation.z=0.576;g.add(cart);
+  box(1.1,0.65,0.9,blue,0,0.45,0,cart);
+  box(1.1,0.08,0.9,M(0xffffff,0.4),0,0.72,0,cart);
+  var wheels=[];
+  [[-0.32,0.45],[0.32,0.45],[-0.32,-0.45],[0.32,-0.45]].forEach(function(p){
+    var w=cyl(0.14,0.14,0.1,dark,p[0],0.14,p[1],cart,16);w.rotation.x=Math.PI/2;wheels.push(w);
+  });
+  var base=new THREE.Vector3(0.27,1.64,0);                /* 小车在斜面上的静止位置：车轮正好贴住斜面 */
+  return {cart:cart,wheels:wheels,cartBase:base};
+}
+function buildFall(g){
+  var metalD=M(0x4b5560,0.4,0.6), wood=M(0xc99a63,0.7),
+      ballM=new THREE.MeshStandardMaterial({color:0xf5b301,roughness:0.3,metalness:0.15});
+  box(0.18,6.6,0.18,metalD,0,3.3,0,g);                     /* 立柱 */
+  box(1.0,0.2,0.2,metalD,0.3,6.6,0,g);                     /* 顶臂 */
+  box(1.6,0.3,1.3,wood,0.3,0.15,0,g);                      /* 落地球台 */
+  cyl(0.015,0.015,6.0,M(0x8a94a3,0.6,0.4),0.3,3.65,0,g,6).castShadow=false; /* 导向虚线 */
+  for(var i=0;i<6;i++){box(0.2,0.04,0.04,M(0xc9b896,0.6),0.18,1.5+i*0.9,0,g)}
+  var ball=new THREE.Mesh(new THREE.SphereGeometry(0.35,28,20),ballM);
+  ball.position.set(0.3,FALL_TOP,0);ball.castShadow=true;g.add(ball);
+  return {fallBall:ball};
+}
+function buildPressure(g){
+  var sand=M(0xe8dcc0,0.9), orange=M(0xe07b24,0.55), blue=M(0x3b82f6,0.5), red=M(0xd64545,0.5,0.2);
+  var sg=new THREE.BoxGeometry(3.2,0.6,1.6);sg.translate(0,0.3,0);    /* 海绵：原点在底部，压扁时顶面下沉 */
+  var sponge=new THREE.Mesh(sg,sand);sponge.castShadow=true;sponge.receiveShadow=true;g.add(sponge);
+  box(3.2,0.05,1.6,M(0xd8cfae,0.9),0,0.6,0,g);             /* 海绵顶面纹理条 */
+  function brick(x,flat){
+    var b=new THREE.Group();b.position.set(x,0,0);g.add(b);
+    if(flat){box(1.3,0.9,1.3,orange,0,1.05,0,b);box(1.3,0.08,1.3,M(0xffffff,0.4),0,1.42,0,b)}
+    else{box(0.6,1.7,0.6,blue,0,1.45,0,b);box(0.08,1.6,0.6,M(0xffffff,0.4),0,1.45,0,b)}
+    cyl(0.05,0.05,0.5,red,0,flat?2.0:2.8,0,b,8);
+    var ar=cone(0.12,0.25,red,0,flat?1.68:2.48,0,b);ar.rotation.x=Math.PI;
+    return b;
+  }
+  return {sponge:sponge,brickFlat:brick(-0.85,true),brickUp:brick(0.95,false)};
+}
+function buildBoard(){
+  /* 后墙小黑板：G=mg / F1L1=F2L2 / p=F/S（Canvas 纹理画字） */
+  var cv=document.createElement("canvas");cv.width=512;cv.height=320;
+  var c=cv.getContext("2d");
+  c.fillStyle="#12314e";c.fillRect(0,0,512,320);
+  c.fillStyle="#7fe3d4";c.font="bold 52px sans-serif";c.fillText("G = mg",40,80);
+  c.fillStyle="#f5b301";c.fillText("F1L1 = F2L2",40,165);
+  c.fillStyle="#ffffff";c.fillText("p = F / S",40,250);
+  var tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
+  var board=new THREE.Group();board.position.set(-13.8,0,-0.6);board.rotation.y=Math.PI/4; /* 移到实验台左端外，朝向相机，不再挡弹簧和杠杆 */
+  var back=box(3.6,2.2,0.12,M(0x12314e,0.5),0,2.3,0,board);
+  var face=new THREE.Mesh(new THREE.PlaneGeometry(3.4,2.0),new THREE.MeshBasicMaterial({map:tex}));
+  face.position.set(0,2.3,0.07);board.add(face);
+  box(0.18,1.2,0.18,M(0x8a6a3e,0.7),-1.4,0.6,0,board);
+  box(0.18,1.2,0.18,M(0x8a6a3e,0.7),1.4,0.6,0,board);
+  return board;
+}
+function init3D(){
+  if(typeof THREE==="undefined"){
+    var h=$("hint");if(h)h.textContent="3D 库加载失败，请刷新重试";
+    return false;
+  }
+  var canvas=document.createElement("canvas");canvas.id="glCanvas";
+  $("stage").insertBefore(canvas,$("stage").firstChild);
+  var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+  var scene=new THREE.Scene();scene.background=new THREE.Color(0xf6f1e7);
+  var camera=new THREE.OrthographicCamera(-10,10,7.4,-7.4,0.1,200);
+  /* 灯光：主方向光（带软阴影）+ 半球光 + 冷色补光 */
+  var hemi=new THREE.HemisphereLight(0xfff8ec,0xd8cfae,0.75);scene.add(hemi);
+  var sun=new THREE.DirectionalLight(0xfff2dd,1.15);
+  sun.position.set(10,16,8);sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.camera.left=-15;sun.shadow.camera.right=15;
+  sun.shadow.camera.top=15;sun.shadow.camera.bottom=-15;
+  sun.shadow.camera.near=1;sun.shadow.camera.far=50;sun.shadow.bias=-0.0005;
+  scene.add(sun);
+  var fill=new THREE.DirectionalLight(0xdfe8ff,0.25);fill.position.set(-8,6,-6);scene.add(fill);
+  /* 地面 + 淡网格 + 木实验台 */
+  var ground=new THREE.Mesh(new THREE.PlaneGeometry(90,60),new THREE.MeshStandardMaterial({color:0xefe8d3,roughness:1}));
+  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+  var grid=new THREE.GridHelper(60,60,0xd8cfae,0xe2d7c7);
+  grid.position.y=0.01;grid.material.transparent=true;grid.material.opacity=0.3;scene.add(grid);
+  var wood=M(0xc99a63,0.7), woodL=M(0xe0b983,0.7), woodD=M(0x8a6a3e,0.75);
+  box(23,0.35,4.4,wood,0,1.025,0,scene);
+  box(23,0.08,4.4,woodL,0,1.16,0,scene);
+  [[-10.6,-1.8],[10.6,-1.8],[-10.6,1.8],[10.6,1.8]].forEach(function(p){box(0.4,0.85,0.4,woodD,p[0],0.425,p[1],scene)});
+  scene.add(buildBoard());
+  /* 6 件器材：同排摆在实验台上，组原点都在台面（y=1.2） */
+  var pickRoot=new THREE.Group();scene.add(pickRoot);
+  var stations={}, parts={};
+  var defs=[["spring",-9.4,buildSpring],["lever",-5.7,buildLever],["pulley",-2.0,buildPulley],
+            ["incline",1.7,buildIncline],["fall",5.4,buildFall],["pressure",9.0,buildPressure]];
+  defs.forEach(function(d){
+    var g=new THREE.Group();g.position.set(d[1],1.2,0);g.userData.station=d[0];
+    pickRoot.add(g);stations[d[0]]=g;
+    var p=d[2](g);for(var k in p){parts[k]=p[k]}
+  });
+  /* 选中光圈：放在当前器材正下方的台面上 */
+  var ringGeo=new THREE.RingGeometry(1.5,1.75,48);
+  var ring=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0x0d9488,transparent:true,opacity:0.85,side:THREE.DoubleSide}));
+  ring.rotation.x=-Math.PI/2;ring.position.y=1.23;scene.add(ring);
+  S3={renderer:renderer,scene:scene,camera:camera,cam:{tx:0,ty:2.6,tz:0},halfH:7.4,
+      stations:stations,parts:parts,pickRoot:pickRoot,ring:ring,
+      ringR:{spring:1.1,lever:2.5,pulley:1.7,incline:2.3,fall:1.3,pressure:2.1},
+      anchors:{spring:[-9.4,6.4,0],lever:[-5.7,4.4,0],pulley:[-2.0,5.7,0],
+               incline:[1.7,4.1,0],fall:[5.4,7.7,0],pressure:[9.0,3.7,0]},
+      stationX:{spring:-9.4,lever:-5.7,pulley:-2.0,incline:1.7,fall:5.4,pressure:9.0}};
+  fitStage();applyView();
+  (function loop(){
+    requestAnimationFrame(loop);
+    applyAnim();
+    renderer.render(scene,camera);
+    updateTags();
+  })();
+  return true;
+}
+/* 每帧：把动画目标值做阻尼插值后写到 3D 对象上 */
+function applyAnim(){
+  if(!S3)return;
+  var k=0.22, now=Date.now(), P=S3.parts;
+  anim.springDrop+=(anim.springDropT-anim.springDrop)*k;
+  anim.leverTilt+=(anim.leverTiltT-anim.leverTilt)*k;
+  anim.pulleyLift+=(anim.pulleyLiftT-anim.pulleyLift)*k;
+  anim.pulleyPull+=(anim.pulleyPullT-anim.pulleyPull)*k;
+  anim.wheelAng+=(anim.wheelAngT-anim.wheelAng)*k;
+  anim.cartD+=(anim.cartD_T-anim.cartD)*k;
+  anim.sink+=(anim.sinkT-anim.sink)*k;
+  /* 弹簧：线圈拉长（顶端固定）、钩码与指针一起下沉 */
+  P.coil.scale.y=1+anim.springDrop*PX/1.4;
+  P.weight.position.y=2.9-anim.springDrop*PX;
+  P.pointer.position.y=2.9-anim.springDrop*PX;
+  /* 杠杆：整根臂绕支点转（SVG 角度取负号换到 Y 朝上的坐标系） */
+  P.arm.rotation.z=-anim.leverTilt*Math.PI/180;
+  /* 滑轮：重物升、左绳收短、右绳放长、拉箭头下移、两轮同向转 */
+  P.pulleyWeight.position.y=0.9+anim.pulleyLift*PX;
+  setRope(P.ropeL,-0.97,2.93,P.pulleyWeight.position.y+0.35);
+  setRope(P.ropeR,0.97,2.93,1.25-anim.pulleyPull*PX);
+  P.arrow.position.y=1.25-anim.pulleyPull*PX;
+  P.wheelL.rotation.z=-anim.wheelAng*Math.PI/180;
+  P.wheelR.rotation.z=-anim.wheelAng*Math.PI/180;
+  /* 斜面：小车沿斜面下滑，车轮跟着转 */
+  var d=anim.cartD*0.02;
+  P.cart.position.set(P.cartBase.x-0.839*d,P.cartBase.y-0.545*d,0);
+  P.wheels.forEach(function(w){w.rotation.z=d*3.5});
+  /* 压强：砖块下沉，海绵压扁（原点在底部，顶面跟着降） */
+  P.brickFlat.position.y=-anim.sink*PX;
+  P.brickUp.position.y=-anim.sink*PX;
+  P.sponge.scale.y=1-anim.sink/60;
+  /* 自由落体：小球加速下落（定时器直接写 fallY，不插值） */
+  P.fallBall.position.y=anim.fallY;
+  var sq=(now<anim.squashUntil)?1:0;
+  P.fallBall.scale.set(1+0.15*sq,1-0.2*sq,1+0.15*sq);
+  /* 脉冲：当前器材约 1 秒放大再回落 */
+  if(anim.pulse){
+    var pr=(now-anim.pulse.start)/950, g=S3.stations[anim.pulse.st];
+    if(pr>=1){g.scale.set(1,1,1);anim.pulse=null}
+    else{var s=1+0.06*Math.sin(pr*Math.PI);g.scale.set(s,s,s)}
+  }
+}
+function setRope(mesh,x,topY,bottomY){
+  var len=Math.max(0.05,topY-bottomY);
+  mesh.scale.y=len;mesh.position.set(x,(topY+bottomY)/2,0);
+}
+/* 选中态：台面上的光圈 + 器材微发光 */
+function updateSelection3D(){
+  if(!S3)return;
+  var st=(state.station==="work")?"pulley":state.station;
+  S3.ring.position.x=S3.stationX[st];
+  var r=S3.ringR[st]/1.6;S3.ring.scale.set(r,r,1);
+  Object.keys(S3.stations).forEach(function(id){
+    S3.stations[id].traverse(function(o){
+      if(o.material&&o.material.emissive){
+        if(id===st){o.material.emissive.setHex(0x0d9488);o.material.emissiveIntensity=0.16}
+        else{o.material.emissive.setHex(0x000000);o.material.emissiveIntensity=0}
+      }
+    });
+  });
+}
+/* 标签：每帧把 3D 锚点投影到屏幕上，跟着相机走 */
+var _pv=new THREE.Vector3();
+function updateTags(){
+  if(!S3||typeof THREE==="undefined")return;
+  if(window.innerWidth<=900){
+    /* 窄屏用顶部芯片排布，不做投影定位，并清掉旧的内联坐标 */
+    document.querySelectorAll(".tag").forEach(function(t){t.style.left="";t.style.top="";t.style.display=""});
+    return;
+  }
+  var r=S3.renderer.domElement.getBoundingClientRect();
+  document.querySelectorAll(".tag").forEach(function(t){
+    var a=S3.anchors[t.dataset.st];if(!a)return;
+    _pv.set(a[0],a[1],a[2]).project(S3.camera);
+    if(_pv.z>1){t.style.display="none";return}
+    t.style.display="";
+    t.style.left=((_pv.x*0.5+0.5)*r.width)+"px";
+    t.style.top=((-_pv.y*0.5+0.5)*r.height)+"px";
+  });
+}
+/* 射线点选：从指针位置发一条射线，命中哪个器材组就选哪个 */
+function pickStation(e){
+  if(!S3)return null;
+  var r=S3.renderer.domElement.getBoundingClientRect();
+  var nx=((e.clientX-r.left)/r.width)*2-1, ny=-((e.clientY-r.top)/r.height)*2+1;
+  var ray=new THREE.Raycaster();ray.setFromCamera({x:nx,y:ny},S3.camera);
+  var hits=ray.intersectObjects(S3.pickRoot.children,true);
+  for(var i=0;i<hits.length;i++){var o=hits[i].object;while(o){if(o.userData&&o.userData.station)return o.userData.station;o=o.parent}}
+  return null;
+}
 
 /* ================= 渲染 ================= */
 function $(id){return document.getElementById(id)}
@@ -447,20 +587,24 @@ function station(){return STATIONS[state.station]}
 function renderAll(){
   var st=station(), ls=lesson();
   $("pKicker").textContent="第 "+ls.id+" 课 · "+ls.title;
-  $("pTitle").textContent=st.name;
-  $("pSub").textContent=st.sub;
+  if(state.lesson===6){
+    /* 第 6 课讲杠杆与滑轮两个器材，标题不能只写杠杆 */
+    $("pTitle").textContent="杠杆与滑轮";
+    $("pSub").textContent="杠杆看力臂，滑轮组看绳子股数——两个实验都在下面的实验页。";
+  }else{
+    $("pTitle").textContent=st.name;
+    $("pSub").textContent=st.sub;
+  }
   document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===state.tab)});
   renderBody();
   renderStrip();
   renderProgress();
   document.querySelectorAll(".tag").forEach(function(t){
-    t.classList.toggle("sel",t.dataset.st===state.station);
+    t.classList.toggle("sel",t.dataset.st===state.station||(state.station==="work"&&t.dataset.st==="pulley"));
     t.classList.toggle("done",!!state.explored[t.dataset.st]);
     t.innerHTML=t.textContent.replace(" ✓","")+(state.explored[t.dataset.st]?" ✓":"");
   });
-  document.querySelectorAll("#labSvg .stn").forEach(function(g){
-    g.classList.toggle("sel",g.id==="st-"+state.station);
-  });
+  updateSelection3D();
 }
 function renderProgress(){
   var n=Object.keys(state.explored).length;
@@ -476,12 +620,14 @@ function renderStrip(){
     b.addEventListener("click",function(){selectLesson(+b.dataset.lesson)});
   });
 }
+function partsHTML(parts){
+  return parts.map(function(p){return '<div class="part"><b>'+p[0]+'</b><span>'+p[1]+'</span></div>'}).join("");
+}
 function renderBody(){
   if(fallTimer){clearInterval(fallTimer);fallTimer=null}
-  var sBall=$("sceneFallBall");
-  if(sBall){sBall.setAttribute("cy","180");sBall.style.transform=""}
-  var sShadow=$("sceneFallShadow");
-  if(sShadow){sShadow.setAttribute("rx","10");sShadow.setAttribute("opacity","0.08")}
+  if(energyTimer){clearInterval(energyTimer);energyTimer=null}
+  if(inertiaTimer){clearInterval(inertiaTimer);inertiaTimer=null}
+  resetSceneFall();
   var st=station(), ls=lesson(), h="";
   if(state.tab==="overview"){
     h+="<h3>"+ls.title+"：要记住的三点</h3><ul>"+ls.points.map(function(p){return "<li>"+p+"</li>"}).join("")+"</ul>";
@@ -489,11 +635,16 @@ function renderBody(){
     h+="<h3>眼前的器材</h3><p><b>"+st.name+"</b>："+st.sub+"</p>";
     h+='<p><span class="pill">点器材切换</span><span class="pill">滑块做实验</span><span class="pill">计算页有例题</span></p>';
   }else if(state.tab==="parts"){
-    h+="<h3>"+st.name+" 的结构</h3>";
-    h+=st.parts.map(function(p){return '<div class="part"><b>'+p[0]+'</b><span>'+p[1]+'</span></div>'}).join("");
+    if(state.lesson===6){
+      /* 第 6 课讲两个器材，结构页两个都列出来 */
+      h+="<h3>杠杆 的结构</h3>"+partsHTML(STATIONS.lever.parts);
+      h+="<h3>滑轮组 的结构</h3>"+partsHTML(STATIONS.pulley.parts);
+    }else{
+      h+="<h3>"+st.name+" 的结构</h3>"+partsHTML(st.parts);
+    }
     h+='<div class="note">认识器材是做实验的第一步：先说出每个部分的名字和作用，再动手。</div>';
   }else if(state.tab==="lab"){
-    h+="<h3>动手试一试："+st.name+"</h3>"+labHTML(state.station);
+    h+="<h3>动手试一试："+ls.title+"</h3>"+labHTMLForLesson();
   }else if(state.tab==="calc"){
     h+="<h3>"+st.name+" · 计算例题</h3>";
     h+=st.formulas.map(function(f){
@@ -502,6 +653,24 @@ function renderBody(){
     h+='<div class="fcard"><div class="fn">本课公式 · '+ls.title+'</div><div class="fe">'+ls.formula.expr+'</div><div class="fn2">'+ls.formula.note+'</div></div>';
   }
   $("pBody").innerHTML=h;
+}
+/* 实验页按课程走，不按器材走：第 6 课要杠杆+滑轮两个实验，第 7 课是做功实验，第 4 课在斜面实验后加惯性演示 */
+function labHTMLForLesson(){
+  if(state.lesson===6){
+    return '<h4>实验一 · 杠杆</h4>'+labHTML("lever")
+      +'<h4>实验二 · 滑轮组</h4>'+labHTML("pulley");
+  }
+  if(state.lesson===7){return labHTML("work")}
+  var h=labHTML(state.station);
+  if(state.lesson===4){h+=inertiaHTML()}
+  return h;
+}
+function inertiaHTML(){
+  return '<h4>再试试 · 惯性：撤掉拉力会怎样？</h4>'
+    +'<div id="inertiaTrack"><div id="inertiaCart"></div></div>'
+    +'<button class="btn" onclick="inertiaGo()">▶ 撤掉拉力，让小车自己走</button><button class="btn ghost" onclick="inertiaReset()">复位</button>'
+    +'<div class="readout" id="inertiaOut">小车原来以 2 m/s 匀速前进。<br>点“撤掉拉力”，看看它会不会自己停下来。</div>'
+    +'<div class="note">牛顿第一定律：没有外力时，运动的物体保持匀速直线运动。现实中小车会慢慢停下，是因为摩擦力在拉它——不是它自己“想停”。</div>';
 }
 /* ================= 实验 ================= */
 function labHTML(id){
@@ -514,7 +683,7 @@ function labHTML(id){
       +'<div style="flex:1"><div class="sliderRow"><label>钩码质量 <output id="mOut">100 g</output></label>'
       +'<input type="range" min="0" max="500" step="50" value="100" oninput="expSpring(this.value)"></div>'
       +'<div class="readout" id="springOut"></div>'
-      +'<div class="note">弹簧劲度系数 k = 100 N/m（取 g = 10 N/kg）。在弹性限度内，拉力越大，弹簧伸长越长。</div></div></div>';
+      +'<div class="note">弹簧劲度系数 k = 100 N/m（取 g = 10 N/kg）。在弹性限度内，拉力越大，弹簧伸长越长。这就是力的三要素之一——大小：力越大，弹簧伸长越明显。</div></div></div>';
   }
   if(id==="lever"){
     return '<div class="sliderRow"><label>左边重物 F1 <output id="f1Out">20 N</output></label>'
@@ -547,7 +716,7 @@ function labHTML(id){
       +'<div id="fallBall"></div><div id="fallGround"></div></div>'
       +'<button class="btn" onclick="dropBall()">▶ 释放小球</button><button class="btn ghost" onclick="resetBall()">复位</button>'
       +'<div class="readout" id="fallOut">高度 h = 5 m（取 g = 10 m/s²）<br>点“释放小球”，看它多快落地。</div>'
-      +'<div class="note">自由落体只受重力：下落高度 h = ½gt²，落地速度 v = gt（高中公式）。同一高度，轻重不同的物体同时落地。</div>';
+      +'<div class="note">自由落体只受重力：下落高度 h = ½gt²，落地速度 v = gt（高中公式）。同一高度，轻重不同的物体同时落地。弹力在哪？弹簧被拉长时，弹簧会产生弹力把物体往回拉——去第 1 课的弹簧测力计试试。</div>';
   }
   if(id==="pressure"){
     return '<div class="sliderRow"><label>压力 F <output id="pfOut">50 N</output></label>'
@@ -556,6 +725,25 @@ function labHTML(id){
       +'<input type="range" id="ps" min="1" max="50" step="1" value="10" oninput="expPressure()"></div>'
       +'<div class="readout" id="pressureOut"></div>'
       +'<div class="note">压强 p = F ÷ S。面积越小，压强越大——这就是图钉尖、刀刃锋利的原因。</div>';
+  }
+  if(id==="work"){
+    return '<h4>实验一 · 用滑轮组提重物做功</h4>'
+      +'<div class="sliderRow"><label>重物 G <output id="wgOut">20 N</output></label>'
+      +'<input type="range" id="wg" min="10" max="100" step="10" value="20" oninput="expWork()"></div>'
+      +'<div class="sliderRow"><label>提升高度 h <output id="whOut">2 m</output></label>'
+      +'<input type="range" id="wh" min="1" max="5" step="1" value="2" oninput="expWork()"></div>'
+      +'<div class="sliderRow"><label>绳子股数 n <output id="wnOut">2 股</output></label>'
+      +'<input type="range" id="wn" min="1" max="4" step="1" value="2" oninput="expWork()"></div>'
+      +'<div class="sliderRow"><label>用时 t <output id="wtOut">4 s</output></label>'
+      +'<input type="range" id="wt" min="1" max="10" step="1" value="4" oninput="expWork()"></div>'
+      +'<button class="btn" onclick="liftWork()">▶ 提起来</button><button class="btn ghost" onclick="lowerWork()">放下来</button>'
+      +'<div class="readout" id="workOut"></div>'
+      +'<div class="note">滑轮组省力不省功：拉力 F = G ÷ n 变小了，但拉绳距离 s = n·h 变长了，做功 W = F·s = G·h 不变。</div>'
+      +'<h4>实验二 · 动能和势能互相转化</h4>'
+      +'<div id="energyTrack"><div id="energyBall"></div><div id="energyGround"></div></div>'
+      +'<button class="btn" onclick="dropEnergyBall()">▶ 让小球下落</button><button class="btn ghost" onclick="resetEnergyBall()">复位</button>'
+      +'<div class="readout" id="energyOut">小球质量 m = 0.5 kg，高度 h = 5 m（取 g = 10 m/s²）<br>点“让小球下落”，看重力势能怎么变成动能。</div>'
+      +'<div class="note">下落时高度减小，重力势能 Ep = mgh 减小；速度增大，动能 Ek = ½mv² 增大；两者之和不变（忽略空气阻力）。定量公式为高中衔接，初中先记住：越高、越重，重力势能越大；越快、越重，动能越大。</div>';
   }
   return "";
 }
@@ -568,21 +756,9 @@ function expSpring(m){
   coil.setAttribute("d","M35 8 q16 10 0 20 q-16 10 0 20 q16 10 0 "+(20+extra)+" q-16 10 0 20");
   document.getElementById("wbox").setAttribute("y",96+extra);
   document.getElementById("wlabel").setAttribute("y",115+extra);
-  /* 场景：弹簧逐圈拉长，钩码跟着下沉（带一点回弹），挂钩和指针一起走 */
+  /* 场景（3D）：弹簧逐圈拉长，钩码与指针一起下沉 */
   var sExtra=Math.round(dx*6); /* dx 最大 5 cm → 下沉 30 px */
-  var sCoil=$("sceneCoil");
-  if(sCoil){
-    var seg=20+sExtra/5;
-    sCoil.setAttribute("d","M120 196 q14 10 0 "+seg+" q-14 10 0 "+seg+" q14 10 0 "+seg+" q-14 10 0 "+seg+" q14 10 0 "+seg);
-  }
-  var sW=$("sceneWeightG");
-  if(sW){sW.style.transform="translateY("+sExtra+"px)"}
-  var sHook=$("sceneHook");
-  if(sHook){sHook.setAttribute("y2",322+sExtra)}
-  var sPtr=$("scenePointer");
-  if(sPtr){sPtr.setAttribute("y",296+sExtra)}
-  var sWl=$("sceneWeightLabel");
-  if(sWl){sWl.textContent=m+"g"}
+  anim.springDropT=sExtra;
   $("springOut").innerHTML="重力 G = m g = "+(m/1000)+" kg × 10 N/kg = <b class='big'>"+G.toFixed(1)+" N</b><br>弹簧伸长 Δx = F ÷ k = "+G.toFixed(1)+" ÷ 100 = <b>"+dx.toFixed(1)+" cm</b>";
 }
 function expLever(){
@@ -590,115 +766,150 @@ function expLever(){
   var l1=+$("l1").value/10, l2=+$("l2").value/10, f2=10;
   $("f1Out").textContent=f1+" N"; $("l1Out").textContent=l1.toFixed(1)+" m"; $("l2Out").textContent=l2.toFixed(1)+" m";
   var need=f1*l1/l2;
-  /* 场景：整根杠杆绕支点转动（梁和两边重物一起动，支点不动），力矩差越大倾角越大 */
-  var arm=$("sceneLeverArm");
-  if(arm){
-    var tilt=Math.max(-18,Math.min(18,(f1*l1-10*l2)*2.2));
-    arm.style.transform="rotate("+(-4+tilt)+"deg)";
-  }
+  /* 场景（3D）：整根杠杆绕支点转动，力矩差越大倾角越大 */
+  var tilt=Math.max(-18,Math.min(18,(f1*l1-10*l2)*2.2));
+  anim.leverTiltT=-4+tilt;
   $("leverOut").innerHTML="左边力矩 F1·L1 = "+f1+" × "+l1.toFixed(1)+" = <b>"+(f1*l1).toFixed(1)+" N·m</b><br>右边重物 10 N，要平衡需要的力臂 L2 = "+(f1*l1).toFixed(1)+" ÷ 10 = <b class='big'>"+(f1*l1/10).toFixed(2)+" m</b><br>你调的 L2 = "+l2.toFixed(1)+" m，需要的拉力 F2 = "+need.toFixed(1)+" N";
   $("leverVerdict").innerHTML='<div class="verdict '+(Math.abs(need-10)<0.5?"go":"stop")+'">'+(Math.abs(need-10)<0.5?"杠杆平衡了！":"还没平衡，再调调力臂")+"</div>";
 }
 function expPulley(){
   var G=+$("pg").value, n=+$("pn").value, F=G/n;
   $("gOut").textContent=G+" N"; $("nOut").textContent=n+" 股";
-  /* 场景：重物上升、左边绳子跟着收短、滑轮转动、右边拉绳端下移 */
+  /* 场景（3D）：重物上升、左绳收短、右绳放长、拉箭头下移、两轮同向转 */
   var lift=25+(n-1)*18; /* n=1→25 px，n=4→79 px */
-  var pw=$("scenePulleyWeight");
-  if(pw){pw.style.transform="translateY("+(-lift)+"px)"}
-  var rope=$("sceneRopeL");
-  if(rope){rope.setAttribute("d","M490 216 L490 "+(300-lift))}
-  var pull=Math.min(lift*0.8,40);
-  var ropeR=$("sceneRopeR");
-  if(ropeR){ropeR.setAttribute("d","M594 216 L594 "+(300+pull))}
-  var pa=$("scenePullArrow");
-  if(pa){pa.style.transform="translateY("+pull+"px)"}
-  var ang=lift*2.2;
-  ["sceneWheelL","sceneWheelR"].forEach(function(id){
-    var w=$(id); if(w){w.style.transform="rotate("+ang+"deg)"}
-  });
+  anim.pulleyLiftT=lift;
+  anim.pulleyPullT=Math.min(lift*0.8,40);
+  anim.wheelAngT=lift*2.2;
   $("pulleyOut").innerHTML="拉力 F = G ÷ n = "+G+" ÷ "+n+" = <b class='big'>"+F.toFixed(1)+" N</b><br>把重物提高 1 m，要拉绳子 s = n·h = "+n+" × 1 = <b>"+n+" m</b>";
 }
 function expIncline(){
   var th=+$("th").value, G=+$("ig").value, rad=th*Math.PI/180;
   var gx=G*Math.sin(rad), N=G*Math.cos(rad), f=0.2*N;
   $("thOut").textContent=th+"°"; $("igOut").textContent=G+" N";
-  /* 场景：Gx＞f 时小车沿斜面滑下（减速停住），车轮跟着转，影子跟着走；否则静止 */
+  /* 场景（3D）：Gx＞f 时小车沿斜面滑下，车轮跟着转；否则静止 */
   var d=(gx>f)?Math.min(70,34+(gx-f)*9):0;
-  var cart=$("sceneCart");
-  if(cart){cart.style.transform="translate("+(-d*0.82).toFixed(1)+"px,"+(d*0.57).toFixed(1)+"px) rotate(-35deg)"}
-  var wAng=d*5;
-  ["sceneCartWheel1","sceneCartWheel2"].forEach(function(id){
-    var w=$(id); if(w){w.style.transform="rotate("+wAng+"deg)"}
-  });
-  var sh=$("sceneCartShadow");
-  if(sh){sh.style.transform="translate("+(-d*0.82).toFixed(1)+"px,0px)"}
+  anim.cartD_T=d;
   $("inclineOut").innerHTML="沿斜面分力 Gx = G·sin "+th+"° = <b>"+gx.toFixed(1)+" N</b><br>正压力 N = G·cos "+th+"° = "+N.toFixed(1)+" N，摩擦力 f ≈ 0.2 × "+N.toFixed(1)+" = <b>"+f.toFixed(1)+" N</b>";
   $("inclineVerdict").innerHTML='<div class="verdict '+(gx>f?"go":"stop")+'">'+(gx>f?"Gx ＞ f，小车会下滑":"Gx ≤ f，小车静止，被摩擦力拉住了")+"</div>";
+}
+function sceneFallStep(t){
+  /* 场景小球加速下落（5 m 对应 6 个世界单位），影子由真实灯光投出 */
+  anim.fallY=FALL_TOP+(FALL_BOTTOM-FALL_TOP)*t*t;
+}
+function sceneFallLand(){
+  /* 落地一瞬微微压扁再弹回 */
+  anim.squashUntil=Date.now()+220;
+}
+function resetSceneFall(){
+  anim.fallY=FALL_TOP;anim.squashUntil=0;
 }
 function dropBall(){
   var ball=$("fallBall"); if(!ball) return;
   if(fallTimer) clearInterval(fallTimer);
   var t0=Date.now(), H=158; /* px for 5 m */
-  var sBall=$("sceneFallBall"), sShadow=$("sceneFallShadow");
-  if(sBall){sBall.style.transform=""}
   fallTimer=setInterval(function(){
     var t=(Date.now()-t0)/1000; if(t>=1){t=1}
     var y=6+0.5*10*t*t/5*H;
     ball.style.top=y+"px";
     var v=10*t;
     $("fallOut").innerHTML="时间 t = <b>"+t.toFixed(2)+" s</b>，速度 v = g·t = <b class='big'>"+v.toFixed(1)+" m/s</b><br>下落高度 h = ½gt² = "+(0.5*10*t*t).toFixed(2)+" m";
-    if(sBall){
-      /* 场景小球加速下落（5 m 对应 303 px），影子跟着变大变深 */
-      sBall.setAttribute("cy",(180+303*t*t).toFixed(1));
-      if(sShadow){
-        sShadow.setAttribute("rx",(10+t*t*16).toFixed(1));
-        sShadow.setAttribute("opacity",(0.08+t*t*0.1).toFixed(2));
-      }
-    }
+    sceneFallStep(t);
     if(t>=1){clearInterval(fallTimer);fallTimer=null;
       $("fallOut").innerHTML+=" <br><b>落地了！</b>5 m 高落下来只用了 1 秒，落地速度 10 m/s。";
-      if(sBall){ /* 落地一瞬微微压扁再弹回 */
-        sBall.style.transform="scale(1.12,0.82)";
-        setTimeout(function(){if(sBall)sBall.style.transform=""},220);
-      }
+      sceneFallLand();
     }
   },30);
 }
 function resetBall(){
   if(fallTimer){clearInterval(fallTimer);fallTimer=null}
   var ball=$("fallBall"); if(ball) ball.style.top="6px";
-  var sBall=$("sceneFallBall");
-  if(sBall){sBall.setAttribute("cy","180");sBall.style.transform=""}
-  var sShadow=$("sceneFallShadow");
-  if(sShadow){sShadow.setAttribute("rx","10");sShadow.setAttribute("opacity","0.08")}
+  resetSceneFall();
   if($("fallOut")) $("fallOut").innerHTML="高度 h = 5 m（取 g = 10 m/s²）<br>点“释放小球”，看它多快落地。";
 }
 function expPressure(){
   var F=+$("pf").value, S=+$("ps").value, p=F/(S/10000);
   $("pfOut").textContent=F+" N"; $("psOut").textContent=S+" cm²";
-  /* 场景：砖块随压强下沉，海绵跟着被压扁 */
+  /* 场景（3D）：砖块随压强下沉，海绵跟着被压扁 */
   var sink=Math.min(14,p/5000);
-  var bf=$("sceneBrickFlat"), bu=$("sceneBrickUp"), sp=$("sceneSponge");
-  if(bf){bf.style.transform="translateY("+sink.toFixed(1)+"px)"}
-  if(bu){bu.style.transform="translateY("+sink.toFixed(1)+"px)"}
-  if(sp){sp.style.transform="scaleY("+(1-sink/60).toFixed(3)+")"}
+  anim.sinkT=sink;
   $("pressureOut").innerHTML="压强 p = F ÷ S = "+F+" N ÷ "+(S/10000)+" m² = <b class='big'>"+Math.round(p).toLocaleString()+" Pa</b>（约 "+(p/1000).toFixed(1)+" kPa）<br>面积从 50 cm² 缩到 1 cm²，压强增大 50 倍。";
+}
+/* ---- 第 7 课：功与机械能 ---- */
+function resetPulleyScene(){
+  anim.pulleyLiftT=0;anim.pulleyPullT=0;anim.wheelAngT=0;
+}
+function expWork(){
+  if(!$("wg"))return; /* 实验页已切走时不算，防止延时调用报错 */
+  var G=+$("wg").value, h=+$("wh").value, t=+$("wt").value, n=+$("wn").value;
+  var F=G/n, s=n*h, W=F*s, P=W/t;
+  $("wgOut").textContent=G+" N"; $("whOut").textContent=h+" m"; $("wtOut").textContent=t+" s"; $("wnOut").textContent=n+" 股";
+  /* 场景（3D）：滑轮组的重物按提升高度升起来，滑轮跟着转 */
+  var lift=15+h*12;
+  anim.pulleyLiftT=lift;
+  anim.pulleyPullT=0;
+  anim.wheelAngT=lift*2.2;
+  $("workOut").innerHTML="拉力 F = G ÷ n = "+G+" ÷ "+n+" = <b>"+F.toFixed(1)+" N</b><br>拉绳距离 s = n·h = "+n+" × "+h+" = <b>"+s+" m</b><br>做功 W = F·s = "+F.toFixed(1)+" × "+s+" = <b class='big'>"+W+" J</b>（= G·h = "+G+" × "+h+" = "+(G*h)+" J）<br>功率 P = W ÷ t = "+W+" ÷ "+t+" = <b class='big'>"+P.toFixed(1)+" W</b>";
+}
+function liftWork(){
+  resetPulleyScene();
+  setTimeout(function(){expWork()},90); /* 先放回地面再提起，升起来才看得见 */
+}
+function lowerWork(){
+  resetPulleyScene();
+}
+function dropEnergyBall(){
+  var ball=$("energyBall"); if(!ball) return;
+  if(energyTimer) clearInterval(energyTimer);
+  var m=0.5, t0=Date.now();
+  energyTimer=setInterval(function(){
+    var t=(Date.now()-t0)/1000; if(t>=1){t=1}
+    var fallen=0.5*10*t*t, v=10*t, hLeft=Math.max(0,5-fallen);
+    var Ep=m*10*hLeft, Ek=0.5*m*v*v;
+    ball.style.top=(6+fallen/5*158)+"px";
+    $("energyOut").innerHTML="时间 t = <b>"+t.toFixed(2)+" s</b>，速度 v = g·t = <b>"+v.toFixed(1)+" m/s</b><br>还剩高度 h = <b>"+hLeft.toFixed(2)+" m</b>，下落高度 "+fallen.toFixed(2)+" m<br>重力势能 Ep = m g h = <b>"+Ep.toFixed(1)+" J</b>，动能 Ek = ½ m v² = <b class='big'>"+Ek.toFixed(1)+" J</b><br>Ep + Ek = <b>"+(Ep+Ek).toFixed(1)+" J</b>（不变）";
+    sceneFallStep(t);
+    if(t>=1){clearInterval(energyTimer);energyTimer=null;
+      $("energyOut").innerHTML+=" <br><b>落地了！</b>重力势能全部变成了动能：Ep = 0 J，Ek = 25 J。";
+      sceneFallLand();
+    }
+  },30);
+}
+function resetEnergyBall(){
+  if(energyTimer){clearInterval(energyTimer);energyTimer=null}
+  var ball=$("energyBall"); if(ball) ball.style.top="6px";
+  resetSceneFall();
+  if($("energyOut")) $("energyOut").innerHTML="小球质量 m = 0.5 kg，高度 h = 5 m（取 g = 10 m/s²）<br>点“让小球下落”，看重力势能怎么变成动能。";
+}
+/* ---- 第 4 课：惯性小演示 ---- */
+function inertiaGo(){
+  var cart=$("inertiaCart"); if(!cart) return;
+  if(inertiaTimer) clearInterval(inertiaTimer);
+  var t0=Date.now(); /* 按时间算位置（2px/30ms = 66.7px/s），定时器被节流时也不会卡住 */
+  inertiaTimer=setInterval(function(){
+    var x=8+((Date.now()-t0)/1000)*66.7;
+    if(x>=238){x=238;clearInterval(inertiaTimer);inertiaTimer=null;
+      $("inertiaOut").innerHTML="到达终点，速度还是 <b class='big'>2 m/s</b>（忽略摩擦）<br>撤掉拉力后小车没有停下——这就是惯性。";
+    }else{
+      $("inertiaOut").innerHTML="拉力已撤掉，小车还在走：速度 <b class='big'>2 m/s</b> 不变<br>没有外力，它就保持原来的运动状态。";
+    }
+    cart.style.left=x+"px";
+  },30);
+}
+function inertiaReset(){
+  if(inertiaTimer){clearInterval(inertiaTimer);inertiaTimer=null}
+  var cart=$("inertiaCart"); if(cart) cart.style.left="8px";
+  if($("inertiaOut")) $("inertiaOut").innerHTML="小车原来以 2 m/s 匀速前进。<br>点“撤掉拉力”，看看它会不会自己停下来。";
 }
 /* ================= 选择与视图 ================= */
 function scrollPanelIntoView(){
   /* 手机上右侧面板在场景下方，点器材 / 点“实验”后要滚到面板处，否则看起来像没反应 */
   if(window.innerWidth<=900){var p=$("panel");if(p)p.scrollIntoView({behavior:"smooth",block:"start"})}
 }
-var pulseTimer=null;
 function pulseStation(){
-  /* 给当前器材一个约 1 秒的脉冲发光，让“▶ 实验”在场景里也有可见反馈 */
-  var g=$("st-"+state.station); if(!g)return;
-  g.classList.remove("pulse");
-  void g.getBoundingClientRect();
-  g.classList.add("pulse");
-  clearTimeout(pulseTimer);
-  pulseTimer=setTimeout(function(){g.classList.remove("pulse")},1000);
+  /* 给当前器材一个约 1 秒的脉冲放大，让“▶ 实验”在场景里也有可见反馈 */
+  if(!S3)return;
+  var st=(state.station==="work")?"pulley":state.station;
+  anim.pulse={st:st,start:Date.now()};
 }
 function selectStation(id){
   state.station=id; state.lesson=STATIONS[id].lesson;
@@ -712,6 +923,8 @@ function selectLesson(n){
   scrollPanelIntoView();
 }
 function afterLabRender(){
+  if(state.lesson===6){expLever();expPulley();return}
+  if(state.station==="work"){expWork();return}
   if(state.station==="spring") expSpring(100);
   if(state.station==="lever") expLever();
   if(state.station==="pulley") expPulley();
@@ -726,23 +939,50 @@ document.querySelectorAll("#tabs button").forEach(function(b){
 });
 $("prevLesson").addEventListener("click",function(){selectLesson(state.lesson===1?7:state.lesson-1)});
 $("nextLesson").addEventListener("click",function(){selectLesson(state.lesson===7?1:state.lesson+1)});
-/* ---- 场景适配：让舞台精确贴合 1200×560 的画面，标签才对得上器材 ---- */
+/* ---- 3D 视图适配：渲染器尺寸 + 正交相机视锥跟着容器走 ---- */
 function fitStage(){
+  if(!S3)return;
   var sc=$("scene"), w=sc.clientWidth, h=sc.clientHeight;
-  var s=Math.min(w/1200,h/560);
-  if(w<760){s=Math.max(s,640/1200)} /* 窄屏时舞台可超出，拖动查看 */
-  var st=$("stage");
-  st.style.width=(1200*s)+"px"; st.style.height=(560*s)+"px";
-  st.style.left=((w-1200*s)/2)+"px"; st.style.top=((h-560*s)/2)+"px";
+  if(!w||!h)return;
+  S3.renderer.setSize(w,h,false);
+  S3.camera.aspect=w/h;
+  S3.halfH=Math.max(7.4,12.5/(w/h)); /* 窄屏时拉远，保证整张实验台进画面 */
+  S3.camera.top=S3.halfH;S3.camera.bottom=-S3.halfH;
+  S3.camera.left=-S3.halfH*S3.camera.aspect;S3.camera.right=S3.halfH*S3.camera.aspect;
+  S3.camera.updateProjectionMatrix();
 }
 window.addEventListener("resize",fitStage);
-fitStage();
-/* ---- 场景平移 / 缩放 / 旋转 ---- */
-var view={x:0,y:0,s:1,r:0};
+/* ---- 3D 场景平移 / 缩放 / 旋转 ---- */
+var view={x:0,y:0,s:1,r:0}; /* x/y 保留兼容（不再驱动画面），s=缩放，r=方位角 */
 function applyView(){
-  $("stage").style.transform="translate("+view.x+"px,"+view.y+"px) scale("+view.s+") rotate("+view.r+"deg)";
+  if(!S3)return;
+  var az=(45+view.r)*Math.PI/180, el=35*Math.PI/180, dist=30;
+  S3.camera.position.set(
+    S3.cam.tx+Math.sin(az)*Math.cos(el)*dist,
+    S3.cam.ty+Math.sin(el)*dist,
+    S3.cam.tz+Math.cos(az)*Math.cos(el)*dist);
+  S3.camera.lookAt(S3.cam.tx,S3.cam.ty,S3.cam.tz);
+  S3.camera.zoom=view.s;
+  S3.camera.updateProjectionMatrix();
 }
-function resetView(){view={x:0,y:0,s:1,r:0};applyView()}
+function clampCamTarget(){
+  if(!S3)return;
+  S3.cam.tx=Math.max(-6,Math.min(6,S3.cam.tx));
+  S3.cam.tz=Math.max(-4,Math.min(4,S3.cam.tz));
+}
+/* 屏幕像素平移 → 相机目标点在地面上的移动（内容跟着指针走） */
+function panBy(dx,dy){
+  if(!S3)return;
+  var scale=(2*S3.halfH)/(S3.renderer.domElement.clientHeight*S3.camera.zoom);
+  var fwd=new THREE.Vector3();S3.camera.getWorldDirection(fwd);
+  var right=new THREE.Vector3().crossVectors(fwd,new THREE.Vector3(0,1,0)).normalize();
+  var fwdXZ=new THREE.Vector3(fwd.x,0,fwd.z).normalize();
+  var rightXZ=new THREE.Vector3(right.x,0,right.z).normalize();
+  S3.cam.tx-=rightXZ.x*dx*scale;S3.cam.tz-=rightXZ.z*dx*scale;
+  S3.cam.tx+=fwdXZ.x*dy*scale;S3.cam.tz+=fwdXZ.z*dy*scale;
+  clampCamTarget();applyView();
+}
+function resetView(){view={x:0,y:0,s:1,r:0};if(S3){S3.cam.tx=0;S3.cam.tz=0}applyView()}
 $("rotL").addEventListener("click",function(){view.r-=15;applyView()});
 $("rotR").addEventListener("click",function(){view.r+=15;applyView()});
 $("zoomOut").addEventListener("click",function(){view.s=Math.max(.5,view.s-.15);applyView()});
@@ -752,39 +992,32 @@ $("topView").addEventListener("click",resetView);
 $("runExp").addEventListener("click",function(){
   state.tab="lab";renderAll();afterLabRender();
   if(state.station==="fall") dropBall();
+  if(state.station==="work") liftWork();
   pulseStation();
   scrollPanelIntoView();
 });
 /* ---- 点器材 vs 拖动场景：指针移动 < 10px 才算点按，否则是拖动 ---- */
-var drag=null, downX=0, downY=0, downStation=null, stageMoved=false, ignoreClickUntil=0;
-function stationIdFromTarget(t){
-  var g=(t&&t.closest)?t.closest(".stn"):null;
-  return g?g.id.replace(/^st-/,""):null;
-}
+var drag=null, downX=0, downY=0, lastX=0, lastY=0, stageMoved=false;
 $("stage").addEventListener("pointerdown",function(e){
   if(e.target.closest(".tag"))return;
-  downX=e.clientX; downY=e.clientY; downStation=stationIdFromTarget(e.target); stageMoved=false;
-  drag={x:e.clientX-view.x,y:e.clientY-view.y};$("stage").classList.add("dragging");
+  downX=e.clientX;downY=e.clientY;lastX=e.clientX;lastY=e.clientY;stageMoved=false;
+  drag=true;$("stage").classList.add("dragging");
   try{$("stage").setPointerCapture(e.pointerId)}catch(err){/* 无活动指针时（如程序触发的事件）跳过捕获，拖动与点按仍可用 */}
 });
 $("stage").addEventListener("pointermove",function(e){
   if(!drag)return;
   if(Math.abs(e.clientX-downX)>10||Math.abs(e.clientY-downY)>10)stageMoved=true;
-  view.x=e.clientX-drag.x; view.y=e.clientY-drag.y; applyView();
+  panBy(e.clientX-lastX,e.clientY-lastY);
+  lastX=e.clientX;lastY=e.clientY;
 });
 ["pointerup","pointercancel"].forEach(function(ev){
-  $("stage").addEventListener(ev,function(){
+  $("stage").addEventListener(ev,function(e){
     $("stage").classList.remove("dragging");
-    if(ev==="pointerup"&&!stageMoved&&downStation){selectStation(downStation)}
-    if(stageMoved){ignoreClickUntil=Date.now()+300}
-    drag=null; downStation=null;
-  });
-});
-/* 器材图的 click 兜底（鼠标点按、程序触发的 click）：拖动后 300ms 内的 click 忽略 */
-document.querySelectorAll("#labSvg .stn").forEach(function(g){
-  g.addEventListener("click",function(){
-    if(Date.now()<ignoreClickUntil||stageMoved)return;
-    selectStation(g.id.replace(/^st-/,""));
+    if(ev==="pointerup"&&!stageMoved){
+      var st=pickStation(e);
+      if(st)selectStation(st);
+    }
+    drag=null;
   });
 });
 $("scene").addEventListener("wheel",function(e){e.preventDefault();view.s=Math.min(2.5,Math.max(.5,view.s+(e.deltaY<0?.12:-.12)));applyView()},{passive:false});
@@ -795,10 +1028,10 @@ document.addEventListener("keydown",function(e){
   else if(k==="e"){view.r+=15;applyView()}
   else if(k==="r"||k==="t"){resetView()}
   else if(k===" "){e.preventDefault();$("runExp").click()}
-  else if(k==="w"||k==="arrowup"){view.y+=30;applyView()}
-  else if(k==="s"||k==="arrowdown"){view.y-=30;applyView()}
-  else if(k==="a"||k==="arrowleft"){view.x+=30;applyView()}
-  else if(k==="d"||k==="arrowright"){view.x-=30;applyView()}
+  else if(k==="w"||k==="arrowup"){panBy(0,30)}
+  else if(k==="s"||k==="arrowdown"){panBy(0,-30)}
+  else if(k==="a"||k==="arrowleft"){panBy(30,0)}
+  else if(k==="d"||k==="arrowright"){panBy(-30,0)}
 });
 /* ---- 时钟 ---- */
 function tick(){
@@ -806,6 +1039,7 @@ function tick(){
   $("clock").textContent=d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0");
 }
 setInterval(tick,1000);tick();
+init3D();
 renderAll();
 </script>
 </body>
