@@ -365,21 +365,51 @@ function buildPulley(g){
   var arr=cone(0.13,0.28,red,0,-0.48,0,pa);arr.rotation.x=Math.PI;
   return {wheelL:wheelL,wheelR:wheelR,ropeL:ropeL,ropeR:ropeR,pulleyWeight:pw,arrow:pa};
 }
+/* 斜面：角度跟着滑块走（10°–60°），低端钉在台面上，高端用楔形块撑住 */
+var INCLINE_LOW_X=-1.76, INCLINE_LEN=4.2, INCLINE_HALF=2.1, INCLINE_CART_S=2.6;
+function inclineLayout(th){
+  var rad=th*Math.PI/180, cx=Math.cos(rad), sx=Math.sin(rad);
+  var Cx=INCLINE_LOW_X+INCLINE_HALF*cx, Cy=INCLINE_HALF*sx;   /* 斜面中心：低端固定 */
+  var nx=-sx, ny=cx;                                            /* 表面法线 */
+  return {rad:rad,cx:cx,sx:sx,Cx:Cx,Cy:Cy,
+    stripX:Cx+nx*0.145, stripY:Cy+ny*0.145,                    /* 表面薄条中心 */
+    baseX:INCLINE_LOW_X+INCLINE_CART_S*cx+nx*0.165,            /* 小车静止点：车轮贴住条面 */
+    baseY:INCLINE_CART_S*sx+ny*0.165,
+    hx:INCLINE_LOW_X+INCLINE_LEN*cx, yUnder:INCLINE_LEN*sx-0.125/cx}; /* 高端位置与斜面底面高 */
+}
+function wedgeGeo(th){
+  var L=inclineLayout(th), sh=new THREE.Shape();
+  sh.moveTo(INCLINE_LOW_X,0);sh.lineTo(L.hx,0);sh.lineTo(L.hx,L.yUnder);sh.closePath();
+  var g=new THREE.ExtrudeGeometry(sh,{depth:1.5,bevelEnabled:false});g.translate(0,0,-0.75);
+  return g;
+}
+function setInclineAngle(th){
+  if(!S3||!S3.parts.ramp)return;
+  var L=inclineLayout(th), P=S3.parts;
+  P.ramp.position.set(L.Cx,L.Cy,0);P.ramp.rotation.z=L.rad;
+  P.rampStrip.position.set(L.stripX,L.stripY,0);P.rampStrip.rotation.z=L.rad;
+  P.cart.rotation.z=L.rad;
+  P.cartBase.set(L.baseX,L.baseY,0);
+  var old=P.inclineWedge.geometry;P.inclineWedge.geometry=wedgeGeo(th);if(old)old.dispose();
+  P.inclineRad=L.rad;
+  S3.anchors.incline[1]=1.2+INCLINE_LEN*L.sx+0.6; /* 标签跟着斜面顶走 */
+}
 function buildIncline(g){
   var slope=M(0xdcc99a,0.85), wood=M(0xc99a63,0.7), blue=M(0x3b82f6,0.5), dark=M(0x12314e,0.5);
-  var ramp=box(4.2,0.25,1.6,slope,0,1.14,0,g);ramp.rotation.z=0.576;   /* 33° 斜面，左低右高 */
-  box(0.25,2.1,0.25,wood,1.5,1.05,0,g);                   /* 右端支撑柱 */
-  box(4.2,0.04,1.6,M(0xb98d5e,0.7),0,1.28,0,g).rotation.z=0.576;
+  var L0=inclineLayout(30); /* 初始 30°，与滑块默认值一致 */
+  var ramp=box(4.2,0.25,1.6,slope,L0.Cx,L0.Cy,0,g);ramp.rotation.z=L0.rad;
+  var strip=box(4.2,0.04,1.6,M(0xb98d5e,0.7),L0.stripX,L0.stripY,0,g);strip.rotation.z=L0.rad;
+  var wedge=new THREE.Mesh(wedgeGeo(30),wood);wedge.castShadow=true;wedge.receiveShadow=true;g.add(wedge);
   /* 小车：放在斜面上，沿斜面滑动；车轮是子对象，跟着转 */
-  var cart=new THREE.Group();cart.rotation.z=0.576;g.add(cart);
+  var cart=new THREE.Group();cart.rotation.z=L0.rad;g.add(cart);
   box(1.1,0.65,0.9,blue,0,0.45,0,cart);
   box(1.1,0.08,0.9,M(0xffffff,0.4),0,0.72,0,cart);
   var wheels=[];
   [[-0.32,0.45],[0.32,0.45],[-0.32,-0.45],[0.32,-0.45]].forEach(function(p){
     var w=cyl(0.14,0.14,0.1,dark,p[0],0.14,p[1],cart,16);w.rotation.x=Math.PI/2;wheels.push(w);
   });
-  var base=new THREE.Vector3(0.27,1.64,0);                /* 小车在斜面上的静止位置：车轮正好贴住斜面 */
-  return {cart:cart,wheels:wheels,cartBase:base};
+  var base=new THREE.Vector3(L0.baseX,L0.baseY,0); /* 小车在斜面上的静止位置：车轮正好贴住斜面 */
+  return {cart:cart,wheels:wheels,cartBase:base,ramp:ramp,rampStrip:strip,inclineWedge:wedge,inclineRad:L0.rad};
 }
 function buildFall(g){
   var metalD=M(0x4b5560,0.4,0.6), wood=M(0xc99a63,0.7),
@@ -479,6 +509,7 @@ function init3D(){
       anchors:{spring:[-9.4,6.4,0],lever:[-5.7,4.4,0],pulley:[-2.0,5.7,0],
                incline:[1.7,4.1,0],fall:[5.4,7.7,0],pressure:[9.0,3.7,0]},
       stationX:{spring:-9.4,lever:-5.7,pulley:-2.0,incline:1.7,fall:5.4,pressure:9.0}};
+  setInclineAngle(30); /* 斜面初始 30°，与滑块默认值一致（标签位置也跟着定） */
   fitStage();applyView();
   (function loop(){
     requestAnimationFrame(loop);
@@ -512,9 +543,10 @@ function applyAnim(){
   P.arrow.position.y=1.25-anim.pulleyPull*PX;
   P.wheelL.rotation.z=-anim.wheelAng*Math.PI/180;
   P.wheelR.rotation.z=-anim.wheelAng*Math.PI/180;
-  /* 斜面：小车沿斜面下滑，车轮跟着转 */
+  /* 斜面：小车沿斜面下滑，车轮跟着转（下滑方向跟着当前倾角走） */
   var d=anim.cartD*0.02;
-  P.cart.position.set(P.cartBase.x-0.839*d,P.cartBase.y-0.545*d,0);
+  var ir=P.inclineRad||0.524;
+  P.cart.position.set(P.cartBase.x-Math.cos(ir)*d,P.cartBase.y-Math.sin(ir)*d,0);
   P.wheels.forEach(function(w){w.rotation.z=d*3.5});
   /* 压强：砖块下沉，海绵压扁（原点在底部，顶面跟着降） */
   P.brickFlat.position.y=-anim.sink*PX;
@@ -786,7 +818,8 @@ function expIncline(){
   var th=+$("th").value, G=+$("ig").value, rad=th*Math.PI/180;
   var gx=G*Math.sin(rad), N=G*Math.cos(rad), f=0.2*N;
   $("thOut").textContent=th+"°"; $("igOut").textContent=G+" N";
-  /* 场景（3D）：Gx＞f 时小车沿斜面滑下，车轮跟着转；否则静止 */
+  /* 场景（3D）：斜面角度跟着滑块走；Gx＞f 时小车沿斜面滑下，车轮跟着转；否则静止 */
+  if(S3&&S3.parts.ramp)setInclineAngle(th);
   var d=(gx>f)?Math.min(70,34+(gx-f)*9):0;
   anim.cartD_T=d;
   $("inclineOut").innerHTML="沿斜面分力 Gx = G·sin "+th+"° = <b>"+gx.toFixed(1)+" N</b><br>正压力 N = G·cos "+th+"° = "+N.toFixed(1)+" N，摩擦力 f ≈ 0.2 × "+N.toFixed(1)+" = <b>"+f.toFixed(1)+" N</b>";
