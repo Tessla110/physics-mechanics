@@ -129,6 +129,9 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
   #strip{overflow-x:auto}
   #hint{display:none}
   #progress{min-width:150px;padding:8px 10px}
+  input[type=range]{height:36px}
+  .btn{padding:12px 20px}
+  .tag{padding:6px 14px;font-size:14px}
 }
 </style>
 </head>
@@ -527,14 +530,20 @@ function expPressure(){
   $("pressureOut").innerHTML="压强 p = F ÷ S = "+F+" N ÷ "+(S/10000)+" m² = <b class='big'>"+Math.round(p).toLocaleString()+" Pa</b>（约 "+(p/1000).toFixed(1)+" kPa）<br>面积从 50 cm² 缩到 1 cm²，压强增大 50 倍。";
 }
 /* ================= 选择与视图 ================= */
+function scrollPanelIntoView(){
+  /* 手机上右侧面板在场景下方，点器材 / 点“实验”后要滚到面板处，否则看起来像没反应 */
+  if(window.innerWidth<=900){var p=$("panel");if(p)p.scrollIntoView({behavior:"smooth",block:"start"})}
+}
 function selectStation(id){
   state.station=id; state.lesson=STATIONS[id].lesson;
   state.explored[id]=true; renderAll();
   if(state.tab==="lab"){afterLabRender()}
+  scrollPanelIntoView();
 }
 function selectLesson(n){
   state.lesson=n; state.station=LESSONS[n-1].st; renderAll();
   if(state.tab==="lab"){afterLabRender()}
+  scrollPanelIntoView();
 }
 function afterLabRender(){
   if(state.station==="spring") expSpring(100);
@@ -577,6 +586,7 @@ $("topView").addEventListener("click",resetView);
 $("runExp").addEventListener("click",function(){
   state.tab="lab";renderAll();afterLabRender();
   if(state.station==="fall") dropBall();
+  scrollPanelIntoView();
 });
 var drag=null;
 $("stage").addEventListener("pointerdown",function(e){
