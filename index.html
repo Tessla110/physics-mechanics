@@ -36,6 +36,11 @@ h1 small{display:block;font-size:12px;letter-spacing:.28em;color:var(--teal-d);f
 #stage{position:absolute;transform-origin:50% 50%;cursor:grab;touch-action:none}
 #stage.dragging{cursor:grabbing}
 #labSvg{width:100%;height:100%;display:block}
+#labSvg .stn{cursor:pointer;transform-box:fill-box;transform-origin:50% 50%;transition:transform .22s ease,filter .22s ease;filter:drop-shadow(0 5px 5px rgba(18,49,78,.22))}
+#labSvg .stn:hover{transform:translateY(-5px);filter:drop-shadow(0 10px 10px rgba(18,49,78,.30)) drop-shadow(0 0 10px rgba(13,148,136,.45))}
+#labSvg .stn.sel{filter:drop-shadow(0 6px 8px rgba(18,49,78,.30)) drop-shadow(0 0 12px rgba(13,148,136,.65))}
+#labSvg .stn.pulse{animation:stnPulse .95s ease}
+@keyframes stnPulse{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-6px) scale(1.04)}100%{transform:translateY(0) scale(1)}}
 .tag{position:absolute;transform:translate(-50%,-100%);background:#fff;border:1.5px solid var(--navy);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(18,49,78,.18);z-index:3}
 .tag::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:26px;background:var(--navy)}
 .tag::before{content:"";position:absolute;left:50%;top:calc(100% + 26px);width:7px;height:7px;border-radius:50%;background:var(--navy);transform:translate(-50%,-50%)}
@@ -156,6 +161,20 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
     <div id="hint">拖动或 WASD 平移 · Q / E 旋转 · 滚轮缩放 · 空格做实验</div>
     <div id="stage">
       <svg id="labSvg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid meet" aria-label="力学实验室场景">
+        <defs>
+          <linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b983"/><stop offset=".55" stop-color="#c99a63"/><stop offset="1" stop-color="#a67c4e"/></linearGradient>
+          <linearGradient id="gWoodDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98d5e"/><stop offset="1" stop-color="#8a6a3e"/></linearGradient>
+          <linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f4f6"/><stop offset=".5" stop-color="#aab4bd"/><stop offset="1" stop-color="#6b7680"/></linearGradient>
+          <linearGradient id="gMetalDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a94a3"/><stop offset="1" stop-color="#4b5560"/></linearGradient>
+          <linearGradient id="gNavy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4266"/><stop offset="1" stop-color="#0e2a44"/></linearGradient>
+          <linearGradient id="gTeal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f766e"/></linearGradient>
+          <linearGradient id="gOrange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f59e4d"/><stop offset=".55" stop-color="#e07b24"/><stop offset="1" stop-color="#c96a1a"/></linearGradient>
+          <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset=".55" stop-color="#3b82f6"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+          <linearGradient id="gYellow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset=".55" stop-color="#f5b301"/><stop offset="1" stop-color="#e07b24"/></linearGradient>
+          <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#eef3f6" stop-opacity=".85"/></linearGradient>
+          <linearGradient id="gSlope" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f1e2"/><stop offset="1" stop-color="#ddd2b2"/></linearGradient>
+          <radialGradient id="rBall" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fde68a"/><stop offset=".45" stop-color="#f5b301"/><stop offset="1" stop-color="#d97706"/></radialGradient>
+        </defs>
         <!-- back wall doodles -->
         <g font-family="PingFang SC, Microsoft YaHei, sans-serif">
           <rect x="52" y="36" width="150" height="96" rx="8" fill="#12314e"/>
@@ -165,65 +184,84 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
           <text x="1050" y="70" font-size="14" fill="#8a94a3">重力向下 · 摩擦向后</text>
           <text x="1050" y="92" font-size="14" fill="#8a94a3">惯性保持运动状态</text>
         </g>
-        <!-- bench -->
+        <!-- bench: extruded, with a visible front face so it has thickness -->
         <g>
-          <rect x="30" y="382" width="1140" height="16" rx="6" fill="#b98d5e"/>
-          <rect x="30" y="382" width="1140" height="6" rx="3" fill="#d3ab7c"/>
-          <rect x="70" y="398" width="14" height="120" fill="#a67c4e"/>
-          <rect x="1116" y="398" width="14" height="120" fill="#a67c4e"/>
+          <rect x="30" y="382" width="1140" height="16" rx="6" fill="url(#gWood)"/>
+          <rect x="30" y="382" width="1140" height="6" rx="3" fill="#e8c99a"/>
+          <rect x="30" y="398" width="1140" height="14" fill="url(#gWoodDark)"/>
+          <rect x="30" y="398" width="1140" height="2" fill="#8a6a3e" opacity=".5"/>
+          <rect x="70" y="412" width="14" height="106" fill="url(#gWoodDark)"/>
+          <rect x="1116" y="412" width="14" height="106" fill="url(#gWoodDark)"/>
           <line x1="0" y1="518" x2="1200" y2="518" stroke="#c9b896" stroke-width="2"/>
         </g>
+        <!-- ground shadows -->
+        <g fill="#12314e" opacity=".13">
+          <ellipse cx="122" cy="388" rx="58" ry="7"/>
+          <ellipse cx="330" cy="388" rx="108" ry="8"/>
+          <ellipse cx="542" cy="388" rx="72" ry="8"/>
+          <ellipse cx="745" cy="388" rx="98" ry="8"/>
+          <ellipse cx="938" cy="520" rx="46" ry="6"/>
+          <ellipse cx="1098" cy="388" rx="88" ry="8"/>
+        </g>
         <!-- 1 spring scale -->
-        <g id="st-spring">
-          <rect x="86" y="330" width="70" height="52" rx="6" fill="#12314e"/>
-          <rect x="116" y="180" width="8" height="152" fill="#5b6470"/>
-          <rect x="96" y="172" width="48" height="14" rx="4" fill="#5b6470"/>
+        <g id="st-spring" class="stn">
+          <rect x="86" y="330" width="70" height="52" rx="6" fill="url(#gNavy)"/>
+          <rect x="86" y="330" width="70" height="6" rx="3" fill="#2a5a7d"/>
+          <rect x="116" y="180" width="8" height="152" fill="url(#gMetalDark)"/>
+          <rect x="96" y="172" width="48" height="14" rx="4" fill="url(#gMetalDark)"/>
           <path d="M120 196 q14 10 0 20 q-14 10 0 20 q14 10 0 20 q-14 10 0 20 q14 10 0 20" fill="none" stroke="#d64545" stroke-width="3.5"/>
-          <rect x="100" y="296" width="40" height="10" rx="3" fill="#3b82f6"/>
+          <rect x="100" y="296" width="40" height="10" rx="3" fill="url(#gBlue)"/>
           <line x1="120" y1="306" x2="120" y2="322" stroke="#5b6470" stroke-width="3"/>
-          <rect x="98" y="322" width="44" height="34" rx="5" fill="#e07b24"/>
+          <rect x="98" y="322" width="44" height="34" rx="5" fill="url(#gOrange)"/>
+          <rect x="102" y="325" width="36" height="4" rx="2" fill="#fff" opacity=".35"/>
           <text x="120" y="345" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">500g</text>
-          <rect x="150" y="236" width="34" height="64" rx="5" fill="#fff" stroke="#d8cfae"/>
+          <rect x="150" y="236" width="34" height="64" rx="5" fill="url(#gGlass)" stroke="#d8cfae"/>
           <line x1="158" y1="252" x2="176" y2="252" stroke="#0d9488" stroke-width="2"/>
           <line x1="158" y1="268" x2="176" y2="268" stroke="#c9b896" stroke-width="2"/>
           <line x1="158" y1="284" x2="176" y2="284" stroke="#c9b896" stroke-width="2"/>
           <polygon points="146,268 158,264 158,272" fill="#d64545"/>
         </g>
         <!-- 2 lever -->
-        <g id="st-lever">
-          <polygon points="330,382 292,382 311,318" fill="#12314e"/>
-          <rect x="238" y="306" width="184" height="12" rx="6" fill="#b98d5e" transform="rotate(-4 330 312)"/>
-          <rect x="252" y="272" width="34" height="34" rx="5" fill="#e07b24"/>
+        <g id="st-lever" class="stn">
+          <polygon points="330,382 292,382 311,318" fill="url(#gNavy)"/>
+          <rect x="238" y="306" width="184" height="12" rx="6" fill="url(#gWood)" transform="rotate(-4 330 312)"/>
+          <rect x="238" y="306" width="184" height="3" rx="1.5" fill="#fff" opacity=".35" transform="rotate(-4 330 312)"/>
+          <rect x="252" y="272" width="34" height="34" rx="5" fill="url(#gOrange)"/>
+          <rect x="255" y="275" width="28" height="4" rx="2" fill="#fff" opacity=".35"/>
           <text x="269" y="294" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">10N</text>
-          <rect x="380" y="288" width="30" height="30" rx="5" fill="#3b82f6"/>
+          <rect x="380" y="288" width="30" height="30" rx="5" fill="url(#gBlue)"/>
+          <rect x="383" y="291" width="24" height="4" rx="2" fill="#fff" opacity=".35"/>
           <text x="395" y="308" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">5N</text>
           <line x1="311" y1="318" x2="311" y2="306" stroke="#5b6470" stroke-width="3"/>
         </g>
         <!-- 3 pulley -->
-        <g id="st-pulley">
-          <rect x="478" y="180" width="10" height="202" fill="#5b6470"/>
-          <rect x="596" y="180" width="10" height="202" fill="#5b6470"/>
-          <rect x="470" y="168" width="144" height="14" rx="5" fill="#12314e"/>
-          <circle cx="512" cy="216" r="22" fill="#fff" stroke="#12314e" stroke-width="3"/>
+        <g id="st-pulley" class="stn">
+          <rect x="478" y="180" width="10" height="202" fill="url(#gMetalDark)"/>
+          <rect x="596" y="180" width="10" height="202" fill="url(#gMetalDark)"/>
+          <rect x="470" y="168" width="144" height="14" rx="5" fill="url(#gNavy)"/>
+          <rect x="470" y="168" width="144" height="4" rx="2" fill="#2a5a7d"/>
+          <circle cx="512" cy="216" r="22" fill="url(#gGlass)" stroke="#12314e" stroke-width="3"/>
           <circle cx="512" cy="216" r="7" fill="#12314e"/>
-          <circle cx="572" cy="216" r="22" fill="#fff" stroke="#12314e" stroke-width="3"/>
+          <circle cx="572" cy="216" r="22" fill="url(#gGlass)" stroke="#12314e" stroke-width="3"/>
           <circle cx="572" cy="216" r="7" fill="#12314e"/>
           <path d="M512 194 L512 182 M572 194 L572 182" stroke="#8a94a3" stroke-width="2.5"/>
           <path d="M490 216 L490 300 M594 216 L594 300" stroke="#8a94a3" stroke-width="2.5"/>
           <path d="M512 238 L572 238" stroke="#8a94a3" stroke-width="2.5"/>
-          <rect x="468" y="300" width="44" height="36" rx="5" fill="#e07b24"/>
+          <rect x="468" y="300" width="44" height="36" rx="5" fill="url(#gOrange)"/>
+          <rect x="472" y="303" width="36" height="4" rx="2" fill="#fff" opacity=".35"/>
           <text x="490" y="323" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">20N</text>
           <path d="M594 300 L594 340 L616 340" fill="none" stroke="#d64545" stroke-width="3"/>
           <polygon points="616,332 628,340 616,348" fill="#d64545"/>
           <text x="600" y="368" font-size="12" fill="#d64545" font-weight="700">拉</text>
         </g>
         <!-- 4 incline -->
-        <g id="st-incline">
-          <polygon points="660,382 830,382 830,272" fill="#e8e1cd" stroke="#b98d5e" stroke-width="2"/>
+        <g id="st-incline" class="stn">
+          <polygon points="660,382 830,382 830,272" fill="url(#gSlope)" stroke="#b98d5e" stroke-width="2"/>
           <polygon points="660,382 830,382 830,272" fill="none" stroke="#12314e" stroke-width="1.5" opacity=".25"/>
           <line x1="660" y1="382" x2="830" y2="272" stroke="#12314e" stroke-width="3"/>
           <g transform="rotate(-35 745 330)">
-            <rect x="720" y="306" width="52" height="40" rx="6" fill="#3b82f6"/>
+            <rect x="720" y="306" width="52" height="40" rx="6" fill="url(#gBlue)"/>
+            <rect x="723" y="309" width="46" height="5" rx="2.5" fill="#fff" opacity=".35"/>
             <circle cx="732" cy="350" r="6" fill="#12314e"/>
             <circle cx="760" cy="350" r="6" fill="#12314e"/>
           </g>
@@ -233,22 +271,24 @@ input[type=range]{width:100%;accent-color:var(--teal);height:28px}
           <text x="800" y="258" font-size="13" fill="#12314e" font-weight="700">θ</text>
         </g>
         <!-- 5 free fall -->
-        <g id="st-fall">
-          <rect x="934" y="150" width="8" height="232" fill="#5b6470"/>
-          <rect x="906" y="142" width="64" height="12" rx="4" fill="#5b6470"/>
-          <circle cx="938" cy="180" r="17" fill="#f5b301" stroke="#e07b24" stroke-width="3"/>
+        <g id="st-fall" class="stn">
+          <rect x="934" y="150" width="8" height="232" fill="url(#gMetalDark)"/>
+          <rect x="906" y="142" width="64" height="12" rx="4" fill="url(#gMetalDark)"/>
+          <circle cx="938" cy="180" r="17" fill="url(#rBall)" stroke="#d97706" stroke-width="3"/>
           <line x1="938" y1="205" x2="938" y2="500" stroke="#8a94a3" stroke-width="2" stroke-dasharray="5 7"/>
           <path d="M928 230 l20 0 M928 260 l20 0 M928 290 l20 0 M928 320 l20 0 M928 350 l20 0 M928 380 l20 0 M928 410 l20 0 M928 440 l20 0 M928 470 l20 0" stroke="#c9b896" stroke-width="2"/>
-          <rect x="900" y="500" width="76" height="18" rx="4" fill="#c9a86a"/>
+          <rect x="900" y="500" width="76" height="18" rx="4" fill="url(#gWood)"/>
           <text x="990" y="240" font-size="13" fill="#12314e" font-weight="700">v 越来越快</text>
         </g>
         <!-- 6 pressure -->
-        <g id="st-pressure">
-          <rect x="1020" y="352" width="150" height="30" rx="6" fill="#f0e7cf" stroke="#d8cfae"/>
+        <g id="st-pressure" class="stn">
+          <rect x="1020" y="352" width="150" height="30" rx="6" fill="url(#gSlope)" stroke="#d8cfae"/>
           <path d="M1020 382 q10 12 25 0 q10 12 25 0 q10 12 25 0 q10 12 25 0 q10 12 25 0 q10 12 25 0" fill="none" stroke="#b98d5e" stroke-width="2"/>
-          <rect x="1032" y="300" width="56" height="52" rx="4" fill="#e07b24"/>
+          <rect x="1032" y="300" width="56" height="52" rx="4" fill="url(#gOrange)"/>
+          <rect x="1036" y="304" width="48" height="4" rx="2" fill="#fff" opacity=".35"/>
           <text x="1060" y="330" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">平放</text>
-          <rect x="1112" y="272" width="26" height="80" rx="4" fill="#3b82f6"/>
+          <rect x="1112" y="272" width="26" height="80" rx="4" fill="url(#gBlue)"/>
+          <rect x="1115" y="276" width="4" height="72" rx="2" fill="#fff" opacity=".35"/>
           <text x="1125" y="316" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">立</text>
           <line x1="1060" y1="272" x2="1060" y2="296" stroke="#d64545" stroke-width="3"/>
           <polygon points="1060,296 1054,284 1066,284" fill="#d64545"/>
@@ -378,6 +418,9 @@ function renderAll(){
     t.classList.toggle("sel",t.dataset.st===state.station);
     t.classList.toggle("done",!!state.explored[t.dataset.st]);
     t.innerHTML=t.textContent.replace(" ✓","")+(state.explored[t.dataset.st]?" ✓":"");
+  });
+  document.querySelectorAll("#labSvg .stn").forEach(function(g){
+    g.classList.toggle("sel",g.id==="st-"+state.station);
   });
 }
 function renderProgress(){
@@ -534,6 +577,16 @@ function scrollPanelIntoView(){
   /* 手机上右侧面板在场景下方，点器材 / 点“实验”后要滚到面板处，否则看起来像没反应 */
   if(window.innerWidth<=900){var p=$("panel");if(p)p.scrollIntoView({behavior:"smooth",block:"start"})}
 }
+var pulseTimer=null;
+function pulseStation(){
+  /* 给当前器材一个约 1 秒的脉冲发光，让“▶ 实验”在场景里也有可见反馈 */
+  var g=$("st-"+state.station); if(!g)return;
+  g.classList.remove("pulse");
+  void g.getBoundingClientRect();
+  g.classList.add("pulse");
+  clearTimeout(pulseTimer);
+  pulseTimer=setTimeout(function(){g.classList.remove("pulse")},1000);
+}
 function selectStation(id){
   state.station=id; state.lesson=STATIONS[id].lesson;
   state.explored[id]=true; renderAll();
@@ -586,18 +639,40 @@ $("topView").addEventListener("click",resetView);
 $("runExp").addEventListener("click",function(){
   state.tab="lab";renderAll();afterLabRender();
   if(state.station==="fall") dropBall();
+  pulseStation();
   scrollPanelIntoView();
 });
-var drag=null;
+/* ---- 点器材 vs 拖动场景：指针移动 < 10px 才算点按，否则是拖动 ---- */
+var drag=null, downX=0, downY=0, downStation=null, stageMoved=false, ignoreClickUntil=0;
+function stationIdFromTarget(t){
+  var g=(t&&t.closest)?t.closest(".stn"):null;
+  return g?g.id.replace(/^st-/,""):null;
+}
 $("stage").addEventListener("pointerdown",function(e){
   if(e.target.closest(".tag"))return;
-  drag={x:e.clientX-view.x,y:e.clientY-view.y};$("stage").classList.add("dragging");$("stage").setPointerCapture(e.pointerId);
+  downX=e.clientX; downY=e.clientY; downStation=stationIdFromTarget(e.target); stageMoved=false;
+  drag={x:e.clientX-view.x,y:e.clientY-view.y};$("stage").classList.add("dragging");
+  try{$("stage").setPointerCapture(e.pointerId)}catch(err){/* 无活动指针时（如程序触发的事件）跳过捕获，拖动与点按仍可用 */}
 });
 $("stage").addEventListener("pointermove",function(e){
-  if(!drag)return; view.x=e.clientX-drag.x; view.y=e.clientY-drag.y; applyView();
+  if(!drag)return;
+  if(Math.abs(e.clientX-downX)>10||Math.abs(e.clientY-downY)>10)stageMoved=true;
+  view.x=e.clientX-drag.x; view.y=e.clientY-drag.y; applyView();
 });
 ["pointerup","pointercancel"].forEach(function(ev){
-  $("stage").addEventListener(ev,function(){$("stage").classList.remove("dragging");drag=null});
+  $("stage").addEventListener(ev,function(){
+    $("stage").classList.remove("dragging");
+    if(ev==="pointerup"&&!stageMoved&&downStation){selectStation(downStation)}
+    if(stageMoved){ignoreClickUntil=Date.now()+300}
+    drag=null; downStation=null;
+  });
+});
+/* 器材图的 click 兜底（鼠标点按、程序触发的 click）：拖动后 300ms 内的 click 忽略 */
+document.querySelectorAll("#labSvg .stn").forEach(function(g){
+  g.addEventListener("click",function(){
+    if(Date.now()<ignoreClickUntil||stageMoved)return;
+    selectStation(g.id.replace(/^st-/,""));
+  });
 });
 $("scene").addEventListener("wheel",function(e){e.preventDefault();view.s=Math.min(2.5,Math.max(.5,view.s+(e.deltaY<0?.12:-.12)));applyView()},{passive:false});
 document.addEventListener("keydown",function(e){
